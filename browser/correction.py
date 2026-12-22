@@ -34,10 +34,12 @@ def type_value(page, value):
     page.wait_for_load_state("networkidle", timeout=120000)
     page.wait_for_timeout(5000)
     for frame in page.frames:
-        cell = frame.locator(f"input[name^='{ANC1}']")
-        if cell.count():
-            cell.first.fill(value)
-            cell.first.press("Tab")
+        row = frame.locator("tr", has_text="ANC 1st visit")
+        if row.count():
+            cell = row.first.locator("input").first
+            cell.click()
+            cell.fill(value)
+            cell.press("Tab")
             page.wait_for_timeout(3000)
             return
     raise SystemExit("the first antenatal visit field is not on the form")
