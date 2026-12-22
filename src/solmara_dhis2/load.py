@@ -24,7 +24,12 @@ PASSWORD = os.environ.get("DHIS2_PASSWORD", "district")
 # DHIS2 checks some references against what is already stored, so the metadata goes
 # in this order: places, custom attributes, forms, saved charts, then dashboards.
 SAVED = {"visualizations", "eventVisualizations"}
-LAST = {"dashboards", "relationshipTypes", "reports"}
+LAST = {
+    "dashboards",
+    "relationshipTypes",
+    "reports",
+    "programStageWorkingLists",
+}
 HIERARCHY = {
     "organisationUnits",
     "organisationUnitLevels",

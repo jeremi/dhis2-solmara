@@ -98,3 +98,10 @@ def test_only_satellite_maps_are_missing(reused):
 def test_children_can_have_several_vaccination_visits(reused):
     stage = next(s for s in reused["programStages"] if s["id"] == "ZzYYXq4fJie")
     assert stage["repeatable"] is True
+
+
+def test_no_dashboard_shows_removed_people_files_or_a_missing_app():
+    for dashboard in package.reused()["dashboards"]:
+        assert dashboard["dashboardItems"], dashboard["name"]
+        for item in dashboard["dashboardItems"]:
+            assert item.get("type") not in {None, "USERS", "RESOURCES", "APP"}

@@ -15,7 +15,7 @@ docker compose -f deploy/compose.yml up -d
 uv run python -m solmara_dhis2.load build
 ```
 
-DHIS2 needs a few minutes before it answers at `http://127.0.0.1:8085`. Sign in as `admin` with the password `district`, the default of every new DHIS2. Keep this server on your own machine.
+Wait for DHIS2 to answer at `http://127.0.0.1:8085` before the last command. Sign in as `admin` with the password `district`, the default of every new DHIS2. Keep this server on your own machine.
 
 ## What is in it
 

@@ -175,3 +175,19 @@ def test_the_package_assigns_every_facility():
                 assert len(item["organisationUnits"]) == 261
     keys = [i["id"] for items in metadata.values() for i in items]
     assert len(keys) == len(set(keys))
+
+
+def test_the_waiting_list_asks_for_overdue_visits_of_children():
+    metadata = package.build()
+    (waiting,) = metadata["programStageWorkingLists"]
+    stage = next(
+        s for s in metadata["programStages"] if s["id"] == waiting["programStage"]["id"]
+    )
+    assert stage["program"]["id"] == waiting["program"]["id"] == records.CHILDREN
+    assert waiting["programStageQueryCriteria"]["eventStatus"] == "OVERDUE"
+    shown = {
+        r["dataElement"]["id"]
+        for r in stage["programStageDataElements"]
+        if r["displayInReports"]
+    }
+    assert {records.PENTA_DOSE, package.BCG_DOSE} <= shown

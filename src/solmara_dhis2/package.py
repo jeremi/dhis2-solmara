@@ -17,6 +17,10 @@ BCG_DOSE = "bx6fsa0t90x"
 BIRTH_REGISTRATION = uid("attribute", "birth-registration-number")
 
 
+# Combined vaccine, measles vaccine, weight and the comment.
+SHOWN_AT_VISITS = {"vTUhAUZFoys", "FqlgKAG8HOu", "GQY2lXrypjO", "OuJ6sgPyAbC"}
+
+
 def reused():
     return json.loads(REUSED.read_text(encoding="utf-8"))
 
@@ -52,10 +56,37 @@ def add_birth_registration(metadata):
     )
 
 
+def add_waiting_list(metadata):
+    """A ready-made list of the children whose planned visit is in the past."""
+    metadata["programStageWorkingLists"] = [
+        {
+            "id": uid("workinglist", "waiting"),
+            "name": "Waiting for a vaccine",
+            "description": "The planned visit has passed and the child has not come.",
+            "program": {"id": CHILD_PROGRAMME},
+            "programStage": {"id": POSTNATAL},
+            "programStageQueryCriteria": {
+                "eventStatus": "OVERDUE",
+                "enrollmentStatus": "ACTIVE",
+                "order": "scheduledAt:asc",
+                "displayColumnOrder": [
+                    "w75KJ2mc4zz",
+                    "zDhUuAYrxNC",
+                    "scheduledAt",
+                    "orgUnit",
+                ],
+            },
+            "sharing": PUBLIC_READ,
+        }
+    ]
+
+
 def add_late_bcg(metadata):
     """Children born at home get BCG at a later visit, so that stage needs it too."""
     stage = next(s for s in metadata["programStages"] if s["id"] == POSTNATAL)
     rows = stage["programStageDataElements"]
+    for row in rows:
+        row["displayInReports"] = row["dataElement"]["id"] in SHOWN_AT_VISITS
     rows.append(
         {
             "id": uid("stageelement", "postnatal-bcg"),
@@ -72,6 +103,7 @@ def build():
     metadata = {**hierarchy.build(), **reused()}
     add_birth_registration(metadata)
     add_late_bcg(metadata)
+    add_waiting_list(metadata)
     types = {t["factor"]: t["id"] for t in metadata["indicatorTypes"]}
     for kind, items in additions.metadata(types).items():
         metadata[kind] = metadata[kind] + items

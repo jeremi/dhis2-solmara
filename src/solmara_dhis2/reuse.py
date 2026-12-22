@@ -33,7 +33,12 @@ DROPPED_OBJECTS = {
     "Nearby household investigation": "A stage that belongs to no programme.",
     "Index case : false": "A rule that only hides the stage above.",
     "Check mobile number": "A rule that accepts only phone numbers with 555.",
+    "Info Videos": "A dashboard of outside videos. Their app is not part of DHIS2.",
+    "Top Contacts": "A dashboard of lists of the removed people.",
 }
+# Dashboard items that show removed people or files, need an app that DHIS2 does not
+# ship, or never had any content.
+DEAD_ITEMS = {"USERS", "RESOURCES", "APP", None}
 # Satellites see open sea where Solmara is, and outside map tiles do too.
 REAL_WORLD_LAYERS = {"external", "earthEngine"}
 PRIVATE = {
@@ -105,6 +110,10 @@ def adapt(objects):
     number.pop("textPattern", None)
     repair_rule_actions(objects)
     drop_misplaced_attributes(objects)
+    for dashboard in objects["dashboards"].values():
+        dashboard["dashboardItems"] = [
+            i for i in dashboard["dashboardItems"] if i.get("type") not in DEAD_ITEMS
+        ]
     for key, saved in list(objects["maps"].items()):
         saved["basemap"] = "none"
         saved["mapViews"] = [

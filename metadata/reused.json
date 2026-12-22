@@ -12869,83 +12869,6 @@
 "translations": []
 },
 {
-"dashboardItems": [
-{
-"appKey": "social-media-video",
-"attributeValues": [],
-"contentCount": 1,
-"id": "AIChsURmdVc",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "APP"
-},
-{
-"appKey": "social-media-video",
-"attributeValues": [],
-"contentCount": 1,
-"id": "eUaTA7BsxSH",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "APP"
-},
-{
-"appKey": "social-media-video",
-"attributeValues": [],
-"contentCount": 1,
-"id": "mqYXa1VA8rq",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "APP"
-},
-{
-"attributeValues": [],
-"contentCount": 5,
-"id": "jq7YQdMVeDq",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "RESOURCES"
-},
-{
-"attributeValues": [],
-"contentCount": 1,
-"id": "TjL6QmFX9kb",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"messages": true,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "MESSAGES"
-}
-],
-"id": "SCtS6Szuubz",
-"name": "Info Videos",
-"restrictFilters": false,
-"sharing": {
-"public": "rw------",
-"userGroups": {},
-"users": {}
-},
-"translations": []
-},
-{
 "allowedFilters": [],
 "dashboardItems": [
 {
@@ -13317,56 +13240,6 @@
 ],
 "id": "a68enp54saw",
 "name": "Staffing",
-"restrictFilters": false,
-"sharing": {
-"public": "rw------",
-"userGroups": {},
-"users": {}
-},
-"translations": []
-},
-{
-"dashboardItems": [
-{
-"attributeValues": [],
-"contentCount": 1,
-"id": "XDtfQmL6A1x",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"messages": true,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "MESSAGES"
-},
-{
-"attributeValues": [],
-"contentCount": 6,
-"id": "vG7Prz2vAhn",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "USERS"
-},
-{
-"attributeValues": [],
-"contentCount": 7,
-"id": "KAlCFjMRyqj",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "USERS"
-}
-],
-"id": "eCp1qIWRUrf",
-"name": "Top Contacts",
 "restrictFilters": false,
 "sharing": {
 "public": "rw------",
@@ -14432,18 +14305,6 @@
 },
 {
 "attributeValues": [],
-"contentCount": 4,
-"id": "Dale2LYpyO9",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"type": "RESOURCES"
-},
-{
-"attributeValues": [],
 "contentCount": 1,
 "id": "iOBsi7pi03Y",
 "interpretationCount": 0,
@@ -14777,21 +14638,6 @@
 "width": 29,
 "x": 29,
 "y": 40
-},
-{
-"attributeValues": [],
-"contentCount": 0,
-"height": 20,
-"id": "fwhzT0cY9fZ",
-"interpretationCount": 0,
-"interpretationLikeCount": 0,
-"reports": [],
-"resources": [],
-"shape": "NORMAL",
-"translations": [],
-"width": 29,
-"x": 0,
-"y": 60
 },
 {
 "attributeValues": [],
