@@ -182,6 +182,7 @@ def names():
         given["F" if first.endswith("a") or first in FEMALE else "M"].add(first)
         family.add(last)
         known.add((first, last))
+    known.add(("Nela", "Corgan"))  # Born in March 2026, so not in the people file.
     return {k: sorted(v) for k, v in given.items()}, sorted(family), known
 
 

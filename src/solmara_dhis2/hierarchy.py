@@ -66,6 +66,10 @@ def facility_id(code):
     return uid("facility", code)
 
 
+def facility_ids():
+    return {facility_id(f["id"]) for f in atlas.table("data/health/facilities.csv")}
+
+
 def french(name):
     return [{"property": "NAME", "locale": "fr", "value": name}]
 
