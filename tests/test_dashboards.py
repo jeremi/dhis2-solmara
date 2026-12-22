@@ -25,11 +25,11 @@ def test_each_district_wins_on_one_measure_in_the_midwife_story():
     births, midwives, trip = Counter(), Counter(), defaultdict(int)
     for v in figures.all_values():
         district = world.facilities()[v.facility].district
-        if v.element == additions.BIRTHS and v.period == "2026":
+        if v.element == additions.BIRTHS and v.period == "2025":
             births[district] += v.value
-        if v.element == additions.TRIP and v.period == "2026":
+        if v.element == additions.TRIP and v.period == "2025":
             trip[district] = max(trip[district], v.value)
-        if v.element == figures.MIDWIVES and v.period == "2026S1":
+        if v.element == figures.MIDWIVES and v.period == "2025S1":
             midwives[district] += v.value
     three = ("XS-0103", "XS-0302", "XS-0303")
     assert max(three, key=lambda d: births[d] / midwives[d]) == "XS-0103"

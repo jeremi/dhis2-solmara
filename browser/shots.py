@@ -3,6 +3,7 @@
 Usage: python browser/shots.py <folder> [dashboard key ...]
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,6 +12,14 @@ from playwright.sync_api import sync_playwright
 from solmara_dhis2 import dashboards
 from solmara_dhis2.load import PASSWORD, URL, USER
 from solmara_dhis2.uid import uid
+
+
+def open_browser(play):
+    """Use the browser at BROWSER_URL, or start one when that is not set."""
+    address = os.environ.get("BROWSER_URL")
+    if address:
+        return play.chromium.connect_over_cdp(address)
+    return play.chromium.launch()
 
 
 def sign_in(page):
@@ -24,8 +33,8 @@ def sign_in(page):
 def main(folder, wanted):
     folder.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as play:
-        browser = play.chromium.launch()
-        page = browser.new_page(viewport={"width": 1500, "height": 1100})
+        browser = open_browser(play)
+        page = browser.new_context(viewport={"width": 1500, "height": 1100}).new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)[:200]))
         page.on(

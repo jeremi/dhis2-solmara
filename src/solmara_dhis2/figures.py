@@ -110,6 +110,17 @@ def storm_closed():
 STORM_CLOSED = storm_closed()
 
 
+def storm_on_time():
+    """The facilities that still reported on time, the same share in each district."""
+    result = set()
+    for district in STORM_DISTRICTS:
+        local = [f.id for f in world.facilities().values() if f.district == district]
+        open_ones = [k for k in sorted(local) if k not in STORM_CLOSED]
+        number = round(len(local) * STORM_ON_TIME)
+        result |= set(rng("storm", district).sample(open_ones, number))
+    return result
+
+
 @cache
 def reports():
     """Monthly reports that arrived, by facility and month. Due 10 days after."""
@@ -121,6 +132,7 @@ def reports():
         for r in atlas.table("data/health/reporting.csv")
     }
     result = {}
+    still_on_time = storm_on_time()
     for facility in world.facilities().values():
         for month in MONTHS:
             random = rng("report", facility.id, month)
@@ -128,7 +140,7 @@ def reports():
             on_time, late = rates[facility.zone, season]
             storm = month == STORM_MONTH and facility.district in STORM_DISTRICTS
             if storm:
-                on_time, late = STORM_ON_TIME, 1 - STORM_ON_TIME
+                on_time, late = (1, 0) if facility.id in still_on_time else (0, 1)
             due = month_end(month) + 10 * DAY
             luck = random.random()
             if storm and facility.id in STORM_CLOSED:

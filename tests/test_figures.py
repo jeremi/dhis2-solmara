@@ -57,6 +57,10 @@ def test_storm_makes_facilities_late_and_only_a_few_are_closed(reports):
     hit = figures.STORM_DISTRICTS
     rest = {f.district for f in world.facilities().values()} - hit
     assert 0.5 < on_time(hit, "202502") < 0.7
+    for district in hit:  # Each of the five must look hit on the map.
+        assert 0.5 < on_time({district}, "202502") < 0.7, district
+    worst = max(on_time({d}, "202502") for d in hit)
+    assert worst < min(on_time({d}, "202502") for d in rest)
     assert on_time(rest, "202502") > 0.8 and on_time(hit, "202408") > 0.75
     silent = {
         k

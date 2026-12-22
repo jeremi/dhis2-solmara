@@ -53,7 +53,8 @@ def visualizations():
             [("pe", OUTBREAK)], [("ou", [MARINDI, COMMUNES])],
             [("dx", [additions.INCIDENCE])],
             legend={
-                "strategy": "BY_DATA_ITEM", "style": "FILL", "showKey": True,
+                "strategy": "FIXED", "style": "FILL", "showKey": True,
+                "set": {"id": additions.ALERT_COLOURS},
             },
         ),
         chart(
@@ -62,11 +63,16 @@ def visualizations():
             [("dx", [ANC1])], [("pe", months(2025))], [("ou", [MARINDI])],
         ),
         chart(
-            "typing-facilities", "First antenatal visits by facility, late 2025",
-            "PIVOT_TABLE", "Look for the facility that does not fit its own row.",
-            [("pe", months(2025, 7))], [("ou", [MARINDI, FACILITIES])],
-            [("dx", [ANC1])],
-            sortOrder=0,
+            "typing-facilities", "First antenatal visits by facility, September 2025",
+            "COLUMN", "One facility stands far above the others.",
+            [("dx", [ANC1])], [("ou", [MARINDI, FACILITIES])], [("pe", ["202509"])],
+            sortOrder=1, showData=True,
+        ),
+        chart(
+            "typing-odrena", "First antenatal visits in Odrena, 2025", "COLUMN",
+            "The same facility, month by month.",
+            [("dx", [ANC1])], [("pe", months(2025))], [("ou", [facility_id("HF-085")])],
+            showData=True,
         ),
         chart(
             "ferry-doses", "Combined vaccine doses on Pyr by month", "STACKED_COLUMN",
@@ -80,6 +86,10 @@ def visualizations():
             [("dx", [MEASLES_STOCK, MEASLES])],
             [("pe", months(2025, 7) + months(2026, 1, 6))],
             [("ou", [facility_id("HF-055")])],
+            axes=[{
+                "index": 0, "type": "RANGE", "minValue": 0,
+                "targetLine": {"value": 11, "title": {"text": "Reorder level: 11"}},
+            }],
         ),
         chart(
             "storm-on-time", "Child health reports on time, by district", "COLUMN",
@@ -96,12 +106,12 @@ def visualizations():
             [("ou", [ROOT_ID, DISTRICTS])], [("pe", ["202502"])],
         ),
         chart(
-            "midwife-choice", "Three districts, one midwife", "PIVOT_TABLE",
+            "midwife-choice", "Three districts, one midwife, 2025", "PIVOT_TABLE",
             "Each district comes first on one measure.",
             [("dx", [additions.BIRTHS, MIDWIVES, additions.BIRTHS_PER_MIDWIFE,
                      additions.TRIP])],
             [("ou", [area_id(c) for c in ("XS-0103", "XS-0302", "XS-0303")])],
-            [("pe", ["2026"])],
+            [("pe", ["2025"])],
         ),
         chart(
             "national-coverage", "Coverage by district, 2025", "PIVOT_TABLE",
@@ -174,7 +184,8 @@ PAGES = (
       ("VISUALIZATION", "fever-communes")]),
     ("typing", "Solmara 3: Too good to be true", ("Did Odrena really see 130 new "
      "pregnancies in a month?"),
-     [("VISUALIZATION", "typing-district"), ("VISUALIZATION", "typing-facilities")]),
+     [("VISUALIZATION", "typing-district"), ("VISUALIZATION", "typing-facilities"),
+      ("VISUALIZATION", "typing-odrena")]),
     ("ferry", "Solmara 4: The children the ferry missed", ("Which children on Pyr are "
      "late, and can one visit reach them?"), [("VISUALIZATION", "ferry-doses")]),
     ("fridge", "Solmara 5: The empty fridge", ("When should the order have gone out? "

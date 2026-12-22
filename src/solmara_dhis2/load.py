@@ -70,7 +70,8 @@ def problems(report):
 def send(method, path, body=None):
     """Call the API and stop with the server's own words if it refuses."""
     status, reply = call(method, path, body)
-    if status >= 300 or reply.get("status") in {"ERROR", "WARNING"}:
+    said = reply.get("status") if isinstance(reply, dict) else None
+    if status >= 300 or said in {"ERROR", "WARNING"}:
         details = problems(reply) or [json.dumps(reply)[:1500]]
         raise SystemExit(
             f"{method} {path}: {status}\n" + "\n".join(sorted(set(details))[:40])
@@ -205,20 +206,17 @@ def load_records(folder):
 
 
 def run_analytics(_folder):
-    send("POST", "resourceTables/analytics")
-    task = "system/tasks/ANALYTICS_TABLE"
+    # Without this setting a zero vanishes from every chart.
+    send("POST", "systemSettings/keyIncludeZeroValuesInAnalytics?value=true")
+    job = send("POST", "resourceTables/analytics")["response"]["id"]
     started = time.monotonic()
     while time.monotonic() - started < 3000:
-        time.sleep(10)
-        jobs = send("GET", task)
-        newest = next(iter(jobs.values()), []) if isinstance(jobs, dict) else jobs
-        done = [n for n in newest if n.get("completed")]
-        if any(n.get("level") == "ERROR" for n in newest):
-            raise SystemExit(f"Analytics failed: {newest[:3]}")
-        if done:
-            print(
-                "analytics", round(time.monotonic() - started), "s", done[0]["message"]
-            )
+        time.sleep(5)
+        steps = send("GET", f"system/tasks/ANALYTICS_TABLE/{job}")
+        if any(s.get("level") == "ERROR" for s in steps):
+            raise SystemExit(f"Analytics failed: {steps[:3]}")
+        if any(s.get("completed") for s in steps):
+            print("analytics", round(time.monotonic() - started), "s", job)
             return
     raise SystemExit("Analytics did not finish in 50 minutes")
 
