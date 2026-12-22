@@ -13,7 +13,7 @@ from functools import cache
 from math import ceil
 from pathlib import Path
 
-from solmara_dhis2 import atlas, simulate, world
+from solmara_dhis2 import additions, atlas, simulate, world
 from solmara_dhis2.hierarchy import facility_id
 from solmara_dhis2.world import rng
 
@@ -348,6 +348,10 @@ def all_values():
         *weekly,
         *stock_values(),
         *staffing_values(),
+        *(
+            Value(additions.PLANNING, element, DEFAULT, year, facility, n)
+            for element, year, facility, n in additions.planning_values()
+        ),
     ]
 
 

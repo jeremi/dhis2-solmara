@@ -1,0 +1,35 @@
+# A throwaway DHIS2 for the Solmara demo. It holds invented data only.
+# Start: docker compose -f deploy/compose.yml up -d
+name: dhis2-solmara
+services:
+  db:
+    container_name: dhis2-solmara-db
+    image: postgis/postgis@sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6  # 17-3.5
+    environment:
+      POSTGRES_USER: dhis
+      POSTGRES_DB: dhis2
+      POSTGRES_PASSWORD: local-only
+    command: postgres -c shared_buffers=512MB -c work_mem=32MB -c max_locks_per_transaction=256 -c jit=off
+    volumes: [db:/var/lib/postgresql/data]
+    mem_limit: 2g
+    healthcheck:
+      test: pg_isready -U dhis -d dhis2
+      interval: 5s
+      retries: 30
+  web:
+    container_name: dhis2-solmara-web
+    image: dhis2/core:42.5.2
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      JAVA_OPTS: -Xms512m -Xmx2600m
+    volumes:
+      - ./dhis.conf:/opt/dhis2/dhis.conf:ro
+      - files:/opt/dhis2/files
+    ports: ["127.0.0.1:8085:8080"]
+    mem_limit: 3500m
+volumes:
+  db:
+    name: dhis2-solmara-data
+  files:
+    name: dhis2-solmara-files

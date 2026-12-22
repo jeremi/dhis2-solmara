@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from solmara_dhis2 import hierarchy
+from solmara_dhis2 import additions, hierarchy
 from solmara_dhis2.uid import uid
 
 REUSED = Path(__file__).resolve().parents[2] / "metadata/reused.json"
@@ -72,6 +72,9 @@ def build():
     metadata = {**hierarchy.build(), **reused()}
     add_birth_registration(metadata)
     add_late_bcg(metadata)
+    types = {t["factor"]: t["id"] for t in metadata["indicatorTypes"]}
+    for kind, items in additions.metadata(types).items():
+        metadata[kind] = metadata[kind] + items
     facilities = [
         {"id": u["id"]}
         for u in metadata["organisationUnits"]
