@@ -86,14 +86,15 @@ def mapping():
         return list(csv.DictReader(source))
 
 
+TEXT = {
+    "name", "shortName", "description", "displayName", "text", "title",
+    "subtitle", "value", "formName", "numeratorDescription",
+    "denominatorDescription", "instruction", "successMessage",
+}  # fmt: skip
+
+
 class Swapper:
     """Replaces place ids everywhere and place names in text people read."""
-
-    TEXT = {
-        "name", "shortName", "description", "displayName", "text", "title",
-        "subtitle", "value", "formName", "numeratorDescription",
-        "denominatorDescription", "instruction", "successMessage",
-    }  # fmt: skip
 
     def __init__(self, rows):
         self.ids = {r["oldId"]: r["newId"] for r in rows} | GROUPS
@@ -130,7 +131,7 @@ class Swapper:
             return self.once([self.swap(v, field) for v in value])
         if isinstance(value, str):
             value = self.identifiers(value)
-            return self.words(value) if field in self.TEXT else value
+            return self.words(value) if field in TEXT else value
         return value
 
     @staticmethod
