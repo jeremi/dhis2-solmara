@@ -75,3 +75,7 @@ uv run ruff check
 ```
 
 Each story pattern has a test. For example, one test confirms that Talmera passes the malaria alert level in four weeks, and that no other commune does so at any time.
+
+## Licence
+
+The code is under [Apache 2.0](LICENSE). The reused DHIS2 definitions keep their own terms. [Licences and sources](NOTICE.md)
