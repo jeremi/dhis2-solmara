@@ -78,9 +78,10 @@ def test_every_reference_resolves(reused):
 
 
 def test_the_whole_demo_is_here(reused):
+    """All of it but two of the 22 dashboards: see DROPPED_OBJECTS."""
     least = {
         "dataElements": 1037, "dataSets": 26, "programs": 14, "indicators": 77,
-        "dashboards": 22, "visualizations": 284, "maps": 89,
+        "dashboards": 20, "visualizations": 284, "maps": 89,
         "eventVisualizations": 50,
     }  # fmt: skip
     for kind, number in least.items():
