@@ -44,7 +44,7 @@ def visualizations():
     return [
         chart(
             "fever-district", "Malaria in Marindi, whole district by week", "LINE",
-            "The district line in the 2026 rainy season.",
+            "The line rises in March. It does not say where or why.",
             [("dx", [MALARIA])], [("pe", OUTBREAK)], [("ou", [MARINDI])],
         ),
         chart(
@@ -76,7 +76,7 @@ def visualizations():
         ),
         chart(
             "fridge-stock", "Fenyr: measles vaccine in stock and doses given", "LINE",
-            "The stock passes the reorder level in October. Doses stop in January.",
+            "In August the stock was low and an order followed. In October none did.",
             [("dx", [MEASLES_STOCK, MEASLES])],
             [("pe", months(2025, 7) + months(2026, 1, 6))],
             [("ou", [facility_id("HF-055")])],

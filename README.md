@@ -1,6 +1,6 @@
 # Solmara for DHIS2
 
-Solmara is an invented island country. This project turns its [atlas](https://github.com/dpgcollaborative/solmara-atlas) into a working DHIS2 demo: places, forms, two to three years of figures, care records and dashboards. No figure or patient here is real.
+Solmara is an invented island country. This project turns its [atlas](https://github.com/dpgcollaborative/solmara-atlas) into a working DHIS2 demo: places, forms, almost three years of figures, care records and dashboards. No figure or patient here is real.
 
 ## Start it
 

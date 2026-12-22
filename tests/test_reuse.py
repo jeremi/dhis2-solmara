@@ -41,6 +41,12 @@ def test_ids_the_stories_rely_on_are_kept(reused):
         assert key in ids, key
 
 
+def test_indicators_that_would_mislead_are_gone(reused):
+    """Births and BCG count where they happen, not where the family lives."""
+    for item in reused["indicators"]:
+        assert item["id"] not in reuse.BY_PLACE_OF_SERVICE
+
+
 def test_every_reference_resolves(reused):
     ids = {i["id"] for items in reused.values() for i in items} | reuse.BUILT_IN
     missing = set()

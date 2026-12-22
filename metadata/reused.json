@@ -11146,43 +11146,6 @@
    "url": ""
   },
   {
-   "annualized": true,
-   "code": "IN_52493",
-   "denominator": "#{DTVRnCGamkV}",
-   "denominatorDescription": "Total population under 1 year",
-   "id": "FnYCr2EAzWS",
-   "indicatorType": {
-    "id": "bWuNrMHEoZ0"
-   },
-   "legendSets": [
-    {
-     "id": "BtxOoQuLyg1"
-    }
-   ],
-   "name": "BCG Coverage <1y",
-   "numerator": "#{s46m5MS0hxu.V6L425pT3A0}+#{s46m5MS0hxu.Prlt0C1RF0s}",
-   "numeratorDescription": "Total BCG doses given <1 y",
-   "sharing": {
-    "public": "rw------",
-    "userGroups": {},
-    "users": {}
-   },
-   "shortName": "BCG Coverage <1y",
-   "translations": [
-    {
-     "locale": "en_GB",
-     "property": "NAME",
-     "value": "BCG coverage <1 y"
-    },
-    {
-     "locale": "en_GB",
-     "property": "SHORT_NAME",
-     "value": "BCG coverage <1"
-    }
-   ],
-   "url": ""
-  },
-  {
    "annualized": false,
    "denominator": "#{lVsbKXoF0zX}+#{pnL2VG8Bn7N}+#{qPVDd87kS9Z}",
    "denominatorDescription": "All children screened for weight for height",
@@ -11391,45 +11354,6 @@
    },
    "shortName": "Penta 2 Coverage <1y",
    "translations": [],
-   "url": ""
-  },
-  {
-   "annualized": true,
-   "code": "IN_394126",
-   "denominator": "#{h0xKKjijTdI}",
-   "denominatorDescription": "Estimated number of pregnancies as 20 percent of total",
-   "description": "All registered deliveries in the PHU by the number of expected pregnanicies estimated as 4.5% of the total population.\r\n\r\nAnnulalised indcator.",
-   "id": "Q3M7Htpzg1Y",
-   "indicatorType": {
-    "id": "bWuNrMHEoZ0"
-   },
-   "legendSets": [],
-   "name": "PHU delivery rate (by expected pregnancies)",
-   "numerator": "#{gQNFkFkObU8.YEmiuCcgNQI}+#{gQNFkFkObU8.L4P9VSgHkF6}+#{gQNFkFkObU8.Gmbgme7z9BF}+#{gQNFkFkObU8.Tzg8I9KyEwd}+#{gQNFkFkObU8.s3jlIgFCbUb}+#{gQNFkFkObU8.PvFFIeF2J9x}",
-   "numeratorDescription": "Total live births in the PHU",
-   "sharing": {
-    "public": "rw------",
-    "userGroups": {},
-    "users": {}
-   },
-   "shortName": "PHU del. rate (by pop)",
-   "translations": [
-    {
-     "locale": "en_GB",
-     "property": "SHORT_NAME",
-     "value": "PHU del rate pregn"
-    },
-    {
-     "locale": "en_GB",
-     "property": "DESCRIPTION",
-     "value": "All registered deliveries in the PHU by the number of expected pregnanicies estimated as 4.5% of the total population.\r\n\r\nAnnulalised indcator."
-    },
-    {
-     "locale": "en_GB",
-     "property": "NAME",
-     "value": "PHU delivery rate (by expected pregnancies)"
-    }
-   ],
    "url": ""
   },
   {
@@ -11732,26 +11656,6 @@
    "url": ""
   },
   {
-   "annualized": true,
-   "denominator": "#{DTVRnCGamkV}",
-   "denominatorDescription": "Population under 1y",
-   "id": "Z33QjkcycFQ",
-   "indicatorType": {
-    "id": "bWuNrMHEoZ0"
-   },
-   "legendSets": [],
-   "name": "BCG doses coverage at facility",
-   "numerator": "D{IpHINAT79UW.bx6fsa0t90x}",
-   "numeratorDescription": "BCG doses coverage at facility",
-   "sharing": {
-    "public": "rw------",
-    "userGroups": {},
-    "users": {}
-   },
-   "shortName": "BCG doses coverage at facility",
-   "translations": []
-  },
-  {
    "annualized": false,
    "denominator": "1",
    "denominatorDescription": "",
@@ -12043,45 +11947,6 @@
    ]
   },
   {
-   "annualized": true,
-   "code": "IN_394129",
-   "denominator": "#{h0xKKjijTdI}",
-   "denominatorDescription": "Esimated number of pregnancies as 20 percent of total",
-   "description": "Live births attended by skilled health personnel by estimated pregnancies (4.5%).",
-   "id": "elTqMUTRgdk",
-   "indicatorType": {
-    "id": "bWuNrMHEoZ0"
-   },
-   "legendSets": [],
-   "name": "Births attended by skilled health personnel (estimated pregancies)",
-   "numerator": "#{gQNFkFkObU8.AKQ15Z2uqit}+#{gQNFkFkObU8.YEmiuCcgNQI}+#{gQNFkFkObU8.w3BcsdjOcfk}+#{gQNFkFkObU8.L4P9VSgHkF6}+#{gQNFkFkObU8.b19Ye0TWs1D}+#{gQNFkFkObU8.Tzg8I9KyEwd}+#{gQNFkFkObU8.PvFFIeF2J9x}+#{gQNFkFkObU8.MaXD86iob3M}",
-   "numeratorDescription": "Live births attended by skilled health personnel",
-   "sharing": {
-    "public": "rw------",
-    "userGroups": {},
-    "users": {}
-   },
-   "shortName": "Births by skilled (pop.)",
-   "translations": [
-    {
-     "locale": "en_GB",
-     "property": "SHORT_NAME",
-     "value": "Births by skilled e."
-    },
-    {
-     "locale": "en_GB",
-     "property": "DESCRIPTION",
-     "value": "Live births attended by skilled health personnel by estimated pregnancies (4.5%)."
-    },
-    {
-     "locale": "en_GB",
-     "property": "NAME",
-     "value": "Births attended by skilled health personnel (estimated pregancies)"
-    }
-   ],
-   "url": ""
-  },
-  {
    "annualized": false,
    "denominator": "1",
    "denominatorDescription": "",
@@ -12126,26 +11991,6 @@
    "shortName": "Penta 1 Coverage <1y",
    "translations": [],
    "url": ""
-  },
-  {
-   "annualized": true,
-   "denominator": "#{DTVRnCGamkV}",
-   "denominatorDescription": "Total population under 1 year",
-   "id": "iCBpPh3ehjg",
-   "indicatorType": {
-    "id": "bWuNrMHEoZ0"
-   },
-   "legendSets": [],
-   "name": "BCG Coverage - Adjusted for reporting",
-   "numerator": "(#{s46m5MS0hxu.V6L425pT3A0}+#{s46m5MS0hxu.Prlt0C1RF0s})*(R{BfMAe6Itzgt.REPORTING_RATE}/100)",
-   "numeratorDescription": "Total BCG doses given <1 y",
-   "sharing": {
-    "public": "rw------",
-    "userGroups": {},
-    "users": {}
-   },
-   "shortName": "BCG Coverage - Adjusted for reporting",
-   "translations": []
   },
   {
    "annualized": false,
@@ -12204,45 +12049,6 @@
   },
   {
    "annualized": false,
-   "code": "IN_394127",
-   "denominator": "#{fbfJHSPpUQD.pq2XI5kz2BY}+#{fbfJHSPpUQD.PT59n8BQbqM}",
-   "denominatorDescription": "ANC 1st visits",
-   "description": "Registered deliveries in the PHU by ANC 1st visits.",
-   "id": "n0GE1ISYrdM",
-   "indicatorType": {
-    "id": "bWuNrMHEoZ0"
-   },
-   "legendSets": [],
-   "name": "PHU delivery rate (by ANC1)",
-   "numerator": "#{gQNFkFkObU8.YEmiuCcgNQI}+#{gQNFkFkObU8.L4P9VSgHkF6}+#{gQNFkFkObU8.Gmbgme7z9BF}+#{gQNFkFkObU8.Tzg8I9KyEwd}+#{gQNFkFkObU8.s3jlIgFCbUb}+#{gQNFkFkObU8.PvFFIeF2J9x}",
-   "numeratorDescription": "Total live births in the PHU",
-   "sharing": {
-    "public": "rw------",
-    "userGroups": {},
-    "users": {}
-   },
-   "shortName": "PHU del. rate (by ANC 1)",
-   "translations": [
-    {
-     "locale": "en_GB",
-     "property": "SHORT_NAME",
-     "value": "PHU del rate ANC"
-    },
-    {
-     "locale": "en_GB",
-     "property": "DESCRIPTION",
-     "value": "Registered deliveries in the PHU by ANC 1st visits."
-    },
-    {
-     "locale": "en_GB",
-     "property": "NAME",
-     "value": "PHU delivery rate (by ANC1)"
-    }
-   ],
-   "url": ""
-  },
-  {
-   "annualized": false,
    "denominator": "1",
    "denominatorDescription": "",
    "id": "n3fzCxYk3k3",
@@ -12260,43 +12066,6 @@
    },
    "shortName": "Postnatal contact total ",
    "translations": [],
-   "url": ""
-  },
-  {
-   "annualized": true,
-   "code": "IN_1149720",
-   "denominator": "#{DTVRnCGamkV}",
-   "denominatorDescription": "Population < 1",
-   "id": "n5nS0SmkUpq",
-   "indicatorType": {
-    "id": "bWuNrMHEoZ0"
-   },
-   "legendSets": [
-    {
-     "id": "BtxOoQuLyg1"
-    }
-   ],
-   "name": "OPV 0 Coverage <1y",
-   "numerator": "#{x3Do5e7g4Qo.Prlt0C1RF0s}+#{x3Do5e7g4Qo.V6L425pT3A0}",
-   "numeratorDescription": "OPV 0 dose",
-   "sharing": {
-    "public": "rw------",
-    "userGroups": {},
-    "users": {}
-   },
-   "shortName": "OPV 0 Coverage <1y",
-   "translations": [
-    {
-     "locale": "en_GB",
-     "property": "NAME",
-     "value": "OPV 0 Coverage"
-    },
-    {
-     "locale": "en_GB",
-     "property": "SHORT_NAME",
-     "value": "OPV 0 Coverage"
-    }
-   ],
    "url": ""
   },
   {

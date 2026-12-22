@@ -7,6 +7,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "playwright>=1.66.1",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
@@ -22,5 +23,5 @@ addopts = "-q"
 [tool.solmara]
 # Commits of dpgcollaborative/solmara-atlas. Population comes from a second branch until the two are merged.
 atlas = "../solmara-atlas-health"
-health-commit = "f170af0985bf38586ec9251563a6fd6e04b9897c"
+health-commit = "2d5b1a622fd5069e1e056cc9bd2cc92be455e93b"
 population-commit = "d1e27cbf00cb0bb0bf52add222533db818c34581"

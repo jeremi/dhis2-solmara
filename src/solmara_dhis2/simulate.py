@@ -46,6 +46,7 @@ class Child:
     registration: str = ""
     mother: str = ""
     abroad: bool = False
+    completed: date | None = None  # All doses given, even some before 2024.
 
 
 @dataclass
@@ -116,6 +117,8 @@ def vaccinate(child, facility, shift, random):
             )
         else:
             give(child, "bcg", child.born + random.randint(10, 60) * DAY, random)
+            if child.due:
+                return
     first = chance("penta-1", zone, year, shift)
     if random.random() >= first:
         return
@@ -128,6 +131,8 @@ def vaccinate(child, facility, shift, random):
         if given is None:
             break
         day = given + (28 + int(min(60, random.expovariate(1 / 6)))) * DAY
+    if child.due:
+        return  # The family has not come back since.
     if random.random() < chance("measles-1", zone, year, shift) / first:
         day = child.born + (274 + int(min(80, random.expovariate(1 / 14)))) * DAY
         give(child, "measles-1", day, random)
@@ -199,7 +204,9 @@ def simulate_facility(facility, salt=0):
                 visits=[v for v in visits if START <= v.day <= END],
                 delivered=born,
                 birthplace=child.birthplace,
-                caesarean=random.random() < 0.13,
+                caesarean=random.random() < 0.13
+                and bool(child.birthplace)
+                and world.facilities()[child.birthplace].is_hospital,
                 child=child,
             )
             child.mother = woman.key
@@ -208,10 +215,15 @@ def simulate_facility(facility, salt=0):
             if died:
                 last = child.born + int(random.expovariate(1 / 45)) * DAY
             vaccinate(child, facility, shift, random)
+            given = {
+                d.vaccine: d.day for d in child.doses if not (died and d.day > last)
+            }
+            if given.keys() >= {"penta-3", "measles-1"}:
+                child.completed = max(given["penta-3"], given["measles-1"])
+            if child.completed and not START <= child.completed <= END:
+                child.completed = None
             child.doses = [
-                d
-                for d in child.doses
-                if START <= d.day <= END and not (died and d.day > last)
+                d for d in child.doses if START <= d.day <= END and d.vaccine in given
             ]
             if died:
                 child.due = []
@@ -234,6 +246,8 @@ def elvessa():
         doses=[
             Dose("bcg", date(2026, 3, 12), "HF-002"),
             Dose("penta-1", date(2026, 4, 23), "HC-001"),
+            Dose("penta-2", date(2026, 5, 21), "HC-001"),
+            Dose("penta-3", date(2026, 6, 18), "HC-001"),
         ],
         registration="BR-XS-0202-2026-000668",
         mother="ELVESSA",
@@ -310,4 +324,4 @@ def women():
 def children():
     """Children with a birth or a dose on record since January 2024."""
     born = [w.child for w in women() if w.child.born <= END]
-    return [c for c in born if c.born >= START or c.doses] + [casimo()]
+    return [c for c in born if c.born >= START or c.doses or c.due] + [casimo()]

@@ -7,9 +7,10 @@ import json
 import sys
 from datetime import date, timedelta
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
-from solmara_dhis2 import figures, package, simulate, world
+from solmara_dhis2 import atlas, figures, package, simulate, world
 from solmara_dhis2.hierarchy import facility_id
 from solmara_dhis2.uid import uid
 from solmara_dhis2.world import DETAIL_DISTRICT, END, PYR_COMMUNE, START, rng
@@ -70,6 +71,49 @@ def entity(key, program, facility, day, status, attributes, events):
             }
         ],
     }
+
+
+def by_id():
+    return {facility_id(k): f for k, f in world.facilities().items()}
+
+
+@cache
+def homes(commune):
+    """Outlines of the built-up areas in a commune."""
+    places = {
+        p["place_id"]
+        for p in atlas.table("data/administrative/solmara-gazetteer.csv")
+        if p["commune_code"] == commune
+    }
+    return [
+        f["geometry"]["coordinates"][0]
+        for f in atlas.geojson("data/country/built-up.geojson")
+        if f["properties"]["settlementId"] in places
+        and f["geometry"]["type"] == "Polygon"
+    ]
+
+
+def inside(x, y, ring):
+    odd = False
+    for (x1, y1, *_), (x2, y2, *_) in pairwise(ring):
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            odd = not odd
+    return odd
+
+
+def household(random, facility):
+    """A point in a built-up area, more often one close to the facility."""
+    rings = homes(facility.commune)
+    weights = [
+        1 / (0.01 + world.distance(ring[0][:2], facility.point)) ** 2 for ring in rings
+    ]
+    ring = random.choices(rings, weights)[0]
+    xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+    while True:
+        x = round(random.uniform(min(xs), max(xs)), 5)
+        y = round(random.uniform(min(ys), max(ys)), 5)
+        if inside(x, y, ring):
+            return [x, y]
 
 
 def record_number(key):
@@ -158,6 +202,13 @@ def child_record(child):
             values[COMMENT] = "Given during an outreach visit"
         key = f"{child.key}/{dose.vaccine}"
         events.append(event(CHILDREN, POSTNATAL, key, dose.day, dose.facility, values))
+    for vaccine, day in child.due:
+        # DHIS2 shows a planned visit in the past as overdue.
+        planned = event(
+            CHILDREN, POSTNATAL, f"{child.key}/due/{vaccine}", day, child.clinic, {}
+        )
+        del planned["occurredAt"], planned["completedAt"]
+        events.append(planned | {"status": "SCHEDULE", "scheduledAt": day.isoformat()})
     if not events:
         return None
     attributes = {
@@ -167,9 +218,11 @@ def child_record(child):
         GENDER: "Female" if child.sex == "F" else "Male",
         package.BIRTH_REGISTRATION: child.registration,
     }
-    events.sort(key=lambda e: e["occurredAt"])
-    day = date.fromisoformat(events[0]["occurredAt"])
-    # The enrolment date is the date of birth, so that ages and due dates are right.
+    events.sort(key=lambda e: e.get("occurredAt") or e["scheduledAt"])
+    day = date.fromisoformat(events[0].get("occurredAt") or events[0]["scheduledAt"])
+    if child.abroad:
+        day = child.doses[0].day  # Enrolled here on the first visit.
+    # The date of birth is the second date, so that ages and due dates are right.
     clinic = child.birthplace if child.born >= START else ""
     record = entity(
         child.key, CHILDREN, clinic or child.clinic, day, "ACTIVE", attributes, events
@@ -219,8 +272,6 @@ def malaria_cases():
             continue
         for number in range(count):
             random = rng("case", key, week, number)
-            outbreak = key == figures.TALMERA and week in figures.TALMERA_WEEKS
-            spread = 0.004 if outbreak else 0.012
             under_five = random.random() < 0.25
             age = (
                 random.randint(0, 4)
@@ -240,7 +291,7 @@ def malaria_cases():
             )
             item["geometry"] = {
                 "type": "Point",
-                "coordinates": [round(p + random.gauss(0, spread), 5) for p in f.point],
+                "coordinates": household(random, f),
             }
             events.append(item)
     return events

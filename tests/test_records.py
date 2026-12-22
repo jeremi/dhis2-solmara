@@ -41,7 +41,8 @@ def test_records_agree_with_the_monthly_reports(entities):
         for enrollment in entity["enrollments"]:
             for event in enrollment["events"]:
                 facility = ids.get(event["orgUnit"])
-                if facility is None or records.CARD_NOTE in str(event):
+                planned = event["status"] == "SCHEDULE"
+                if facility is None or planned or records.CARD_NOTE in str(event):
                     continue
                 month = event["occurredAt"][:7].replace("-", "")
                 got = values(event)
@@ -80,7 +81,10 @@ def test_elvessa_and_nela(entities):
     stages = [e["programStage"] for e in elvessa["enrollments"][0]["events"]]
     assert stages[0] == records.FIRST_VISIT and stages.count(records.NEXT_VISIT) == 3
     assert stages[-1] == records.CARE_AT_BIRTH
-    birth, visit = nela["enrollments"][0]["events"]
+    birth, visit, second, third = nela["enrollments"][0]["events"]
+    assert [values(e)[records.PENTA_DOSE] for e in (visit, second, third)] == [
+        "1", "2", "3",
+    ]  # fmt: skip
     assert birth["orgUnit"] == facility_id("HF-002")
     assert birth["occurredAt"] == "2026-03-12"
     assert values(birth)[records.BIRTH_WEIGHT] == "3240"
@@ -96,6 +100,28 @@ def test_casimo_keeps_the_doses_on_the_foreign_card(entities):
     given_here = [e for e in events if e not in card]
     assert [values(e).get(records.PENTA_DOSE) for e in card] == [None, "1", "2", "3"]
     assert [e["occurredAt"] for e in given_here] == ["2026-02-17", "2026-03-17"]
+    assert casimo["enrollments"][0]["enrolledAt"] == "2026-02-17"
+
+
+def test_the_waiting_children_of_pyr_are_overdue(entities):
+    waiting = [
+        e
+        for entity in entities
+        for n in entity["enrollments"]
+        for e in n["events"]
+        if e["status"] == "SCHEDULE"
+    ]
+    due = sum(len(c.due) for c in simulate.children())
+    assert len(waiting) == due and 10 <= due <= 80
+    assert all("occurredAt" not in e and not e["dataValues"] for e in waiting)
+    assert all("2026-01-10" <= e["scheduledAt"] <= "2026-04-20" for e in waiting)
+
+
+def test_every_case_is_in_a_built_up_area_of_its_commune():
+    for case in records.malaria_cases():
+        x, y = case["geometry"]["coordinates"]
+        areas = records.homes(records.by_id()[case["orgUnit"]].commune)
+        assert any(records.inside(x, y, ring) for ring in areas), case["event"]
 
 
 def test_no_sensitive_result_is_recorded(entities):

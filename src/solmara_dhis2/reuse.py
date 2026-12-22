@@ -59,6 +59,15 @@ WITH_DATA = {"dataSets", "programs", "programStages", "trackedEntityTypes"}
 BUILT_IN = {"bjDvmb4bfuf", "HllvX50cXC0", "xYerKDKCefk", "GLevLNI9wkl"}
 
 
+# Their numerators count births and BCG at the hospital, for families of several
+# districts. Divided by local residents they pass 100% in one district and sink in
+# the next.
+BY_PLACE_OF_SERVICE = {
+    "FnYCr2EAzWS", "iCBpPh3ehjg", "n5nS0SmkUpq", "Z33QjkcycFQ",
+    "Q3M7Htpzg1Y", "elTqMUTRgdk", "n0GE1ISYrdM",
+}  # fmt: skip
+
+
 def clean(value):
     if isinstance(value, dict):
         return {
@@ -134,7 +143,8 @@ def build(folder):
         ("programIndicators", ("expression", "filter")),
     ):
         for key, item in list(objects[kind].items()):
-            if not all(usable(item.get(f), known) for f in fields):
+            misleading = key in BY_PLACE_OF_SERVICE
+            if misleading or not all(usable(item.get(f), known) for f in fields):
                 del objects[kind][key]
     # Legend sets travel only with the objects that use them.
     rest = json.dumps(

@@ -66,6 +66,14 @@ def test_storm_makes_facilities_late_and_only_a_few_are_closed(reports):
     assert silent == figures.STORM_CLOSED and 3 <= len(silent) <= 8
 
 
+def test_closed_facilities_send_nothing_and_have_no_records():
+    closed = [world.facilities()[k] for k in figures.STORM_CLOSED]
+    assert all(f.commune != world.PYR_COMMUNE for f in closed)
+    for f in closed:
+        assert (f.id, "2025W7") not in figures.malaria_weeks()
+        assert (f.id, "2025W20") in figures.malaria_weeks()
+
+
 def test_typing_error_stands_out_only_in_odrena(monthly):
     assert monthly[ANC1, "202509", simulate.ODRENA] == 130
     others = [
@@ -98,13 +106,20 @@ def test_only_talmera_crosses_the_malaria_alert():
 
     weeks = {"2026W11", "2026W12", "2026W13", "2026W14"}
     assert above(commune) == {("XS-020203", w) for w in weeks}
-    assert above(district) == set()
+    # The district line rises too. The commune view must be what explains it.
+    peak = district["XS-0202", "2026W13"]
+    usual = max(
+        n for (d, w), n in district.items() if d == "XS-0202" and w[:4] != "2026"
+    )
+    assert peak > 1.5 * usual
+    assert peak - commune["XS-020203", "2026W13"] < 1.1 * usual
 
 
 def test_fenyr_stock_gives_the_warning_in_october():
     stock = figures.stock()
     level = figures.reorder_level(simulate.FENYR)
     end = {m: s.end for (k, m), s in stock.items() if k == simulate.FENYR}
+    assert end["202508"] < level < end["202508"] + 10  # An order arrives in time.
     assert end["202509"] > level > end["202510"] > end["202511"] > end["202512"] == 0
     assert end["202601"] == end["202602"] == 0 < end["202603"]
     assert min(n for m, n in end.items() if m > "202603") > 0
@@ -134,4 +149,6 @@ def test_values_are_whole_and_within_the_period():
         assert isinstance(v.value, int) and v.value >= 0
         assert v.period[:4] in {"2024", "2025", "2026"}
     assert figures.MONTHS[0] == "202401" and figures.MONTHS[-1] == "202611"
+    typed = figures.reports()[simulate.ODRENA, "202509"]
+    assert typed.sent == date(2025, 10, 7)
     assert max(r.sent for r in figures.reports().values()) <= date(2026, 12, 20)

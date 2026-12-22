@@ -51,6 +51,7 @@ RAINY = {11, 12, 1, 2, 3, 4}
 # Story SCN-35. The cyclone of 11 February 2025 crossed these five districts.
 STORM_DISTRICTS = {"XS-0402", "XS-0401", "XS-0403", "XS-0303", "XS-0302"}
 STORM_MONTH, STORM_ON_TIME = "202502", 0.60
+STORM_WEEKS = {"2025W7", "2025W8", "2025W9", "2025W10"}
 # Story SCN-34. Weekly cases in Talmera around the outbreak of 2026.
 TALMERA = "HF-096"
 TALMERA_WEEKS = dict(
@@ -101,6 +102,7 @@ def storm_closed():
         and f.level == "nursing-station"
         and f.zone in {"coastal-fishing", "outer-island"}
         and f.id not in STORY_FACILITIES
+        and f.commune != world.PYR_COMMUNE  # Its care records stay complete.
     ]
     return frozenset(rng("storm", "closed").sample(sorted(coast), 5))
 
@@ -138,6 +140,8 @@ def reports():
                 sent = due + wait * DAY
             else:
                 continue
+            if (facility.id, month) == simulate.TYPING_ERROR[:2]:
+                sent = date(2025, 10, 7)
             result[facility.id, month] = Report(due, sent)
     return result
 
@@ -145,14 +149,14 @@ def reports():
 def dose_values():
     """(element, combo, day, facility) for each dose and each completed course."""
     for child in [w.child for w in simulate.women()] + [simulate.casimo()]:
-        finished = {d.vaccine for d in child.doses} >= {"penta-3", "measles-1"}
         for dose in child.doses:
             older = (dose.day - child.born).days >= 365
             combo = AGE_AND_PLACE[dose.outreach, older]
             for element in DOSES[dose.vaccine]:
                 yield element, combo, dose.day, dose.facility
-            if finished and dose.vaccine == "measles-1":
-                yield FULLY_IMMUNISED, combo, dose.day, dose.facility
+        if child.completed:
+            combo = AGE_AND_PLACE[False, (child.completed - child.born).days >= 365]
+            yield FULLY_IMMUNISED, combo, child.completed, child.clinic
 
 
 @cache
@@ -241,6 +245,8 @@ def malaria_weeks():
         if facility.is_hospital:
             continue
         for week, monday in weeks():
+            if facility.id in STORM_CLOSED and week in STORM_WEEKS:
+                continue
             mean = facility.residents * rates[facility.zone] / 1000 / 52
             random = rng("malaria", facility.id, week)
             cases[facility.id, week] = world.poisson(

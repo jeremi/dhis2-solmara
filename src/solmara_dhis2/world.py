@@ -64,6 +64,16 @@ def facilities():
         return float(f["longitude"]), float(f["latitude"])
 
     def birthplace(key):
+        """The nearest delivery room in the district, else along the referrals."""
+        near = [
+            r
+            for r in rows.values()
+            if r["districtCode"] == rows[key]["districtCode"]
+            and "planned-delivery" in r["services"].split(",")
+        ]
+        if near:
+            here = point(rows[key])
+            return min(near, key=lambda r: (distance(here, point(r)), r["id"]))["id"]
         while "planned-delivery" not in rows[key]["services"].split(","):
             key = rows[key]["refersTo"]
         return key

@@ -85,6 +85,7 @@ def test_the_first_months_are_as_complete_as_later_ones(women):
 
     by_month(v.day for w in women for v in w.visits if v.number == 1)
     by_month(v.day for w in women for v in w.visits)
+    by_month(w.child.completed for w in women if w.child.completed)
     for vaccine in ("bcg", "penta-1", "penta-3", "measles-1"):
         by_month(d.day for w in women for d in w.child.doses if d.vaccine == vaccine)
 
@@ -101,6 +102,28 @@ def test_pyr_falls_behind_then_partly_recovers(women):
     assert monthly["202604"] > usual
     waiting = [w.child for w in pyr if w.child.due]
     assert 10 <= len(waiting) <= 80
+
+
+def test_only_hospitals_do_caesareans(women):
+    operated = [w for w in women if w.caesarean]
+    assert all(world.facilities()[w.birthplace].is_hospital for w in operated)
+    hospital = [w for w in women if w.birthplace]
+    assert 0.05 < len(operated) / len(hospital) < 0.15
+
+
+def test_births_use_a_delivery_room_in_the_district_when_there_is_one():
+    f = world.facilities()
+    assert f["HF-007"].births_at == "HF-146"  # Same town. Velcor is 70 km away.
+    for one in f.values():
+        room = f[one.births_at]
+        local = {o.district for o in f.values() if "planned-delivery" in o.services}
+        assert room.district == one.district or one.district not in local
+
+
+def test_a_child_with_a_missed_dose_has_no_later_one(women):
+    for w in women:
+        for _, day in w.child.due:
+            assert all(d.day < day for d in w.child.doses), w.key
 
 
 def test_nela(women):
