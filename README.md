@@ -22,12 +22,37 @@ Wait for DHIS2 to answer at `http://127.0.0.1:8085` before the last command. Sig
 | Part | Where it comes from |
 | --- | --- |
 | 1 country, 12 districts, 66 communes, 261 facilities | The atlas |
-| Six forms, three programmes and their indicators | Definitions reused from the public Sierra Leone demo, without its people, places, sharing rules or data |
+| 26 forms, 14 programmes, 77 indicators, 20 dashboards and their charts and maps | The public Sierra Leone demo, without its people, places, sharing rules or data |
 | Monthly figures from January 2024 to November 2026 for all facilities | Counted from simulated women and children |
 | Care records for the Marindi district and Pyr | The same women and children |
-| Dashboards | Written for the [stories](STORIES.md) |
+| Seven more dashboards | Written for the eight [stories](STORIES.md) |
 
 **Figures and records agree.** `simulate.py` creates each pregnancy and child once. The monthly figures count them, and the records show them. When a facility sent no report, the records exist and the figure is missing, as in real life.
+
+## Places
+
+`mapping/places.csv` lists each of the 1,332 Sierra Leone places with the Solmara place that takes its role: a district for a district, a hospital for a hospital. Several old places can share a new one. Every saved chart, map and report uses the new places, and a test finds no old name, id or coordinate.
+
+## What stays empty
+
+Figures exist for antenatal care, births, vaccination, malaria, staff, vaccine stock and reporting. On 22 December 2026 all 20 reused dashboards opened without an error:
+
+| State | Dashboards |
+| --- | --- |
+| All charts and maps have data | Delivery, Immunization, Immunization data, Reporting Rates, Reporting Reproductive Health, Staffing |
+| Some are empty | Antenatal Care, Cases Malaria, Disease Surveillance, EE maps, Inpatient BMI, Key Indicators, Measles, Mother and Child Health, Nutrition, Visits ANC |
+| All are empty | Inpatient Discharge, Inpatient Morbidity Mortality, Inpatient Visit Overview, Malnutrition |
+
+Figures end in November 2026, so charts for the whole of 2026 look like a decline. Births and BCG doses are counted where they happen, so a district with a hospital can pass 100%.
+
+## What was left out
+
+- Users, groups, roles, and the messages, mailings and lists that need them.
+- Outside background maps and the two maps of night-time light. Solmara is not on them.
+- Uploaded files and links, and the *Info Videos* and *Top Contacts* dashboards.
+- One stage that belongs to no programme, with its rule, and four rule actions on fields that no form has.
+
+`src/solmara_dhis2/reuse.py` gives the reason for each.
 
 ## What was changed in the reused definitions
 
@@ -36,9 +61,13 @@ Wait for DHIS2 to answer at `http://127.0.0.1:8085` before the last command. Sig
 - Monthly reports are due after 10 days, so late and missing reports can be told apart.
 - Vaccine stock is no longer split by donor project.
 - Record numbers come from the generator.
+- The Child Programme has a list of children who missed a visit, and its visits show weight and doses.
+- Zeros are stored for vaccine stock, measles doses and malaria, and shown in charts, so an empty fridge does not look like a missing report.
 - One rule on phone numbers is gone, since it only accepted numbers with 555.
 
 ## Check it
+
+`browser/shots.py` and `browser/records.py` open every story and save screenshots. `browser/correction.py` corrects the Odrena report and puts the mistake back.
 
 ```sh
 uv run pytest
