@@ -4,9 +4,12 @@ Solmara is an invented island country. This project turns its [atlas](https://gi
 
 ## Start it
 
-You need Docker, [uv](https://docs.astral.sh/uv/), about 6 GB of free memory and a clone of the atlas beside this folder. `pyproject.toml` names the atlas commits to read.
+You need Docker, [uv](https://docs.astral.sh/uv/), about 6 GB of free memory and a clone of the atlas beside this folder, under the name used below. `pyproject.toml` names that folder and the atlas commits to read.
 
 ```sh
+git clone https://github.com/jeremi/dhis2-solmara.git
+git clone https://github.com/dpgcollaborative/solmara-atlas.git solmara-atlas-health
+cd dhis2-solmara
 mkdir -p build
 uv run python -m solmara_dhis2.package build/metadata.json
 uv run python -m solmara_dhis2.figures build
