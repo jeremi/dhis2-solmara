@@ -87,7 +87,7 @@ def mapping():
 
 
 TEXT = {
-    "name", "shortName", "description", "displayName", "text", "title",
+    "name", "shortName", "description", "displayName", "designContent", "htmlCode", "text", "title",
     "subtitle", "value", "formName", "numeratorDescription",
     "denominatorDescription", "instruction", "successMessage",
 }  # fmt: skip
@@ -101,7 +101,7 @@ class Swapper:
         self.id_pattern = re.compile(
             r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9]{10}(?![A-Za-z0-9])"
         )
-        names = {"Sierra Leone": "Solmara", "Freetown": "Navaro"}
+        names = {"Sierra Leone": "Solmara", "SL": "Solmara", "Freetown": "Navaro"}
         # Only names that people would read as a place, longest first. A facility
         # called "Clinic" or a chiefdom called "Bo" must not change other words.
         for r in rows:

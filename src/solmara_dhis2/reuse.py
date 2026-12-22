@@ -1,71 +1,70 @@
-"""Clean DHIS2 metadata exported from the Sierra Leone demo so it can be reused.
+"""Clean the whole Sierra Leone demo metadata and move it to Solmara.
 
-Only definitions are kept, with their ids. People, sharing rules, places, custom
-HTML forms and notifications are removed. No data value or record is read.
+The input is one metadata export of the demo. The output holds definitions, saved
+charts, maps and dashboards. It holds no people, no real places and no data values.
 
-Usage: python -m solmara_dhis2.reuse <folder with exports> metadata/reused.json
+Usage: python -m solmara_dhis2.reuse <export.json> metadata/reused.json
 """
 
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
-KEPT = (
-    "categoryOptions",
-    "categories",
-    "categoryCombos",
-    "categoryOptionCombos",
-    "legendSets",
-    "options",
-    "optionSets",
-    "dataElements",
-    "indicatorTypes",
-    "indicators",
-    "dataSets",
-    "trackedEntityAttributes",
-    "trackedEntityTypes",
-    "programs",
-    "programStages",
-    "programStageSections",
-    "programIndicators",
-    "programRuleVariables",
-    "programRules",
-    "programRuleActions",
-)
-PRIVATE = {
-    "created",
-    "lastUpdated",
-    "createdBy",
-    "lastUpdatedBy",
-    "user",
-    "sharing",
-    "access",
-    "favorite",
-    "favorites",
-    "attributeValues",
-    "organisationUnits",
-    "href",
-    "notificationTemplates",
-    "notificationRecipients",
-    "dataEntryForm",
-    "relatedProgram",
-    "compulsoryDataElementOperands",
-    "workflow",
+from solmara_dhis2 import hierarchy, swap
+
+# Whole kinds that cannot work in Solmara, with the reason for each.
+DROPPED_KINDS = {
+    "users": "People. A new server has its own administrator.",
+    "userGroups": "Groups of those people.",
+    "userRoles": "Roles of those people. The administrator role is built in.",
+    "organisationUnits": "Replaced by the Solmara hierarchy.",
+    "organisationUnitGroups": "Replaced by Solmara groups with the same ids.",
+    "organisationUnitGroupSets": "Replaced by Solmara group sets with the same ids.",
+    "organisationUnitLevels": "Replaced. A chiefdom is now a commune.",
+    "externalMapLayers": "Background maps of the real world. Solmara is not on them.",
+    "programNotificationTemplates": "Messages to the removed people.",
+    "validationNotificationTemplates": "Messages to the removed people.",
+    "pushAnalysis": "A mailing to the removed people.",
+    "documents": "Uploaded files and links to outside websites.",
 }
-SHARED = {"dataElements", "optionSets", "categories", "categoryOptions"}
+DROPPED_OBJECTS = {
+    "Nearby household investigation": "A stage that belongs to no programme.",
+    "Index case : false": "A rule that only hides the stage above.",
+    "Check mobile number": "A rule that accepts only phone numbers with 555.",
+}
+# Satellites see open sea where Solmara is, and outside map tiles do too.
+REAL_WORLD_LAYERS = {"external", "earthEngine"}
+PRIVATE = {
+    "created", "lastUpdated", "createdBy", "lastUpdatedBy", "user", "sharing",
+    "access", "favorite", "favorites", "href", "interpretations", "subscribers",
+    "publicAccess", "externalAccess", "userGroupAccesses", "userAccesses",
+    "notificationTemplates", "notificationRecipients", "relatedProgram",
+    "userGroup", "users", "userGroups", "parentGraphMap", "metaData",
+    # The view of a map follows its content, so no old coordinate is needed.
+    "longitude", "latitude", "zoom",
+}  # fmt: skip
+COMPUTED = re.compile(
+    r"display(Name|ShortName|FormName|Description|Title|Subtitle|"
+    r"(Nume|Denomi)n?ratorDescription|Instruction|\w*Label)$"
+)
 WITH_DATA = {"dataSets", "programs", "programStages", "trackedEntityTypes"}
+# Forms and programmes filled for the whole country.
+CHILD_HEALTH, REPRODUCTIVE = "BfMAe6Itzgt", "QX4ZTUbOt3a"
+NATIONAL = {
+    CHILD_HEALTH, REPRODUCTIVE, "aLpVgfXiz0f", "TuL8IOPzpHh", "Nyh6laLdBEJ",
+    "N4fIX1HL3TQ", "IpHINAT79UW", "WSGAb5XwJ3Y", "VBqh0ynB2wv",
+}  # fmt: skip
 # DHIS2 creates these four itself, with the same ids everywhere.
 BUILT_IN = {"bjDvmb4bfuf", "HllvX50cXC0", "xYerKDKCefk", "GLevLNI9wkl"}
-
-
-# Their numerators count births and BCG at the hospital, for families of several
-# districts. Divided by local residents they pass 100% in one district and sink in
-# the next.
-BY_PLACE_OF_SERVICE = {
-    "FnYCr2EAzWS", "iCBpPh3ehjg", "n5nS0SmkUpq", "Z33QjkcycFQ",
-    "Q3M7Htpzg1Y", "elTqMUTRgdk", "n0GE1ISYrdM",
-}  # fmt: skip
+SAVED_ITEMS = (
+    "visualization",
+    "eventVisualization",
+    "eventChart",
+    "eventReport",
+    "map",
+)
 
 
 def clean(value):
@@ -73,9 +72,7 @@ def clean(value):
         return {
             k: clean(v)
             for k, v in value.items()
-            if k not in PRIVATE
-            and not k.startswith("display")
-            or k in ("displayInList", "displayInReports", "displayInForm")
+            if k not in PRIVATE and not COMPUTED.match(k)
         }
     if isinstance(value, list):
         return [clean(v) for v in value]
@@ -85,95 +82,146 @@ def clean(value):
 def adapt(objects):
     """Make the few changes Solmara needs. Each is listed in the README."""
     # Three doses and measles are four visits, so the postnatal stage must repeat.
-    stage = objects["programStages"]["ZzYYXq4fJie"]
-    stage.update(repeatable=True, autoGenerateEvent=False)
+    objects["programStages"]["ZzYYXq4fJie"].update(
+        repeatable=True, autoGenerateEvent=False
+    )
     # Stock is reported by facility. Sierra Leone splits it by donor project.
     objects["dataSets"]["TuL8IOPzpHh"]["categoryCombo"] = {"id": "bjDvmb4bfuf"}
-    for dataset in objects["dataSets"].values():
-        dataset["timelyDays"] = 10
-        dataset["openFuturePeriods"] = 0
-    for attribute in objects["trackedEntityAttributes"].values():
-        # Record numbers are supplied by the generator and stay the same.
-        if attribute["id"] == "lZGmxYbs97q":
-            attribute["generated"] = False
-            attribute.pop("pattern", None)
-            attribute.pop("textPattern", None)
-    # One indicator is split by gender, which no kept dataset uses.
-    for indicator in objects["programIndicators"].values():
-        indicator["categoryCombo"] = {"id": "bjDvmb4bfuf"}
-        indicator.pop("categoryMappingIds", None)
-    # This rule demands phone numbers that contain 555.
-    drop = {
-        r["id"]
-        for r in objects["programRules"].values()
-        if r["name"] == "Check mobile number"
+    for key in (CHILD_HEALTH, REPRODUCTIVE):
+        objects["dataSets"][key].update(timelyDays=10, openFuturePeriods=0)
+    # Record numbers are supplied by the generator and stay the same.
+    number = objects["trackedEntityAttributes"]["lZGmxYbs97q"]
+    number["generated"] = False
+    number.pop("pattern", None)
+    number.pop("textPattern", None)
+    repair_rule_actions(objects)
+    drop_misplaced_attributes(objects)
+    for key, saved in list(objects["maps"].items()):
+        saved["basemap"] = "none"
+        saved["mapViews"] = [
+            v for v in saved["mapViews"] if v["layer"] not in REAL_WORLD_LAYERS
+        ]
+        if not saved["mapViews"]:
+            del objects["maps"][key]
+
+
+def repair_rule_actions(objects):
+    """Four actions hide fields that no form has, and one names a section by mistake.
+
+    The demo database holds them, but DHIS2 refuses to import them.
+    """
+    fields = {
+        row["dataElement"]["id"]
+        for stage in objects["programStages"].values()
+        for row in stage["programStageDataElements"]
     }
-    for key in drop:
-        del objects["programRules"][key]
     for key, action in list(objects["programRuleActions"].items()):
-        if action["programRule"]["id"] in drop:
+        if action["programRuleActionType"] == "HIDEPROGRAMSTAGE":
+            action.pop("programStageSection", None)
+        field = action.get("dataElement", {}).get("id")
+        if field and field not in fields:
             del objects["programRuleActions"][key]
 
 
-def usable(expression, known):
-    """True when every id in an indicator formula is part of the reused set."""
-    return all(
-        part in known
-        for part in re.findall(r"\b[A-Za-z][A-Za-z0-9]{10}\b", expression or "")
-        if any(c.isupper() for c in part[1:]) or any(c.isdigit() for c in part)
-    )
-
-
-def build(folder):
-    objects = {kind: {} for kind in KEPT}
-    for path in sorted(folder.glob("*.json")):
-        source = json.loads(path.read_text(encoding="utf-8"))
-        for kind in KEPT:
-            for item in source.get(kind, []):
-                objects[kind].setdefault(item["id"], clean(item))
-    for kind in KEPT:
-        for key in BUILT_IN & objects[kind].keys():
-            del objects[kind][key]
-    adapt(objects)
-
-    known = {k for group in objects.values() for k in group} | BUILT_IN
-    known |= {"oRVt7g429ZO"}
-    for kind, fields in (
-        ("indicators", ("numerator", "denominator")),
-        ("programIndicators", ("expression", "filter")),
-    ):
-        for key, item in list(objects[kind].items()):
-            misleading = key in BY_PLACE_OF_SERVICE
-            if misleading or not all(usable(item.get(f), known) for f in fields):
-                del objects[kind][key]
-    # Legend sets travel only with the objects that use them.
-    rest = json.dumps(
-        {k: list(v.values()) for k, v in objects.items() if k != "legendSets"}
-    )
-    for key in list(objects["legendSets"]):
-        if key not in rest:
-            del objects["legendSets"][key]
-    known = {k for group in objects.values() for k in group}
-    for dataset in objects["dataSets"].values():
-        dataset["indicators"] = [i for i in dataset["indicators"] if i["id"] in known]
-
-    for kind, group in objects.items():
+def drop_misplaced_attributes(objects):
+    """Codes that are defined for places only, but stored on data elements."""
+    places_only = {
+        key
+        for key, a in objects["attributes"].items()
+        if set(a.get("objectTypes", [])) <= {"ORGANISATION_UNIT"}
+    }
+    for group in objects.values():
         for item in group.values():
-            if kind in WITH_DATA:
-                item["sharing"] = {"public": "rwrw----", "users": {}, "userGroups": {}}
-            elif kind in SHARED or "name" in item:
-                item["sharing"] = {"public": "rw------", "users": {}, "userGroups": {}}
-    return {
-        kind: sorted(group.values(), key=lambda o: o["id"])
+            if item.get("attributeValues"):
+                item["attributeValues"] = [
+                    v
+                    for v in item["attributeValues"]
+                    if v["attribute"]["id"] not in places_only
+                ]
+
+
+def defined(value, found):
+    """Collect the id of every object that is described, not only referred to."""
+    if isinstance(value, dict):
+        if "id" in value and len(value) > 1:
+            found.add(value["id"])
+        for v in value.values():
+            defined(v, found)
+    elif isinstance(value, list):
+        for v in value:
+            defined(v, found)
+    return found
+
+
+def prune(value, known, lost):
+    """Take out references to objects that are gone, and note each one."""
+
+    def gone(item):
+        missing = (
+            isinstance(item, dict) and set(item) == {"id"} and item["id"] not in known
+        )
+        if missing:
+            lost[item["id"]] += 1
+        return missing
+
+    if isinstance(value, dict):
+        return {k: prune(v, known, lost) for k, v in value.items() if not gone(v)}
+    if isinstance(value, list):
+        kept = []
+        for item in value:
+            if gone(item):
+                continue
+            if isinstance(item, dict):
+                saved = [item[f] for f in SAVED_ITEMS if f in item]
+                if any(gone(s) for s in saved):
+                    continue
+            kept.append(prune(item, known, lost))
+        return kept
+    return value
+
+
+def build(source):
+    swapper = swap.Swapper(swap.mapping())
+    objects = {}
+    for kind, items in source.items():
+        if kind in DROPPED_KINDS or not isinstance(items, list):
+            continue
+        objects[kind] = {
+            i["id"]: swapper.swap(clean(i))
+            for i in items
+            if i["id"] not in BUILT_IN and i.get("name") not in DROPPED_OBJECTS
+        }
+    adapt(objects)
+    known = BUILT_IN | defined(hierarchy.build(), set())
+    known = defined([list(group.values()) for group in objects.values()], known)
+    lost = Counter()
+    objects = {
+        kind: {k: prune(v, known, lost) for k, v in group.items()}
         for kind, group in objects.items()
+    }
+    # An action without its rule does nothing.
+    objects["programRuleActions"] = {
+        k: a for k, a in objects["programRuleActions"].items() if "programRule" in a
+    }
+    for kind, group in objects.items():
+        public = "rwrw----" if kind in WITH_DATA else "rw------"
+        for item in group.values():
+            if "name" in item:
+                item["sharing"] = {"public": public, "users": {}, "userGroups": {}}
+    result = {
+        kind: sorted(group.values(), key=lambda o: o["id"])
+        for kind, group in sorted(objects.items())
         if group
     }
+    return result, lost
 
 
 if __name__ == "__main__":
-    result = build(Path(sys.argv[1]))
+    export = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    result, lost = build(export)
     Path(sys.argv[2]).write_text(
-        json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+        json.dumps(result, ensure_ascii=False, indent=0, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     print({kind: len(items) for kind, items in result.items()})
+    print("references removed:", dict(lost))

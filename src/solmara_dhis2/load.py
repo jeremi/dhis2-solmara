@@ -21,6 +21,10 @@ from solmara_dhis2.hierarchy import ROOT_ID
 URL = os.environ.get("DHIS2_URL", "http://127.0.0.1:8085")
 USER = os.environ.get("DHIS2_USER", "admin")
 PASSWORD = os.environ.get("DHIS2_PASSWORD", "district")
+# DHIS2 checks some references against what is already stored, so the metadata goes
+# in this order: places, custom attributes, forms, saved charts, then dashboards.
+SAVED = {"visualizations", "eventVisualizations"}
+LAST = {"dashboards", "relationshipTypes", "reports"}
 HIERARCHY = {
     "organisationUnits",
     "organisationUnitLevels",
@@ -74,10 +78,79 @@ def send(method, path, body=None):
     return reply
 
 
+def data_ids(view):
+    """The ids of what a map layer shows, as the analytics API spells them."""
+    for item in view.get("dataDimensionItems", []):
+        kind = item["dataDimensionItemType"]
+        if kind == "REPORTING_RATE":
+            rate = item["reportingRate"]
+            yield f"{rate['dataSet']['id']}.{rate['metric']}"
+        elif kind == "DATA_ELEMENT_OPERAND":
+            part = item["dataElementOperand"]
+            combo = part.get("categoryOptionCombo", {}).get("id")
+            element = part["dataElement"]["id"]
+            yield f"{element}.{combo}" if combo else element
+        else:
+            field = {
+                "INDICATOR": "indicator",
+                "DATA_ELEMENT": "dataElement",
+                "PROGRAM_INDICATOR": "programIndicator",
+            }[kind]
+            yield item[field]["id"]
+
+
+def with_axes(view):
+    """Rewrite the stored form of a map layer as the form the maps API accepts."""
+    units = [u["id"] for u in view.get("organisationUnits", [])]
+    units += [f"LEVEL-{n}" for n in view.get("organisationUnitLevels", [])]
+    units += [
+        f"OU_GROUP-{g['id']}"
+        for row in view.get("itemOrganisationUnitGroups", [])
+        for g in ([row] if "id" in row else [])
+    ]
+    for flag, name in (
+        ("userOrganisationUnit", "USER_ORGUNIT"),
+        ("userOrganisationUnitChildren", "USER_ORGUNIT_CHILDREN"),
+        ("userOrganisationUnitGrandChildren", "USER_ORGUNIT_GRANDCHILDREN"),
+    ):
+        if view.get(flag):
+            units.append(name)
+    periods = view.get("rawPeriods") or [p["id"] for p in view.get("periods", [])]
+
+    def axis(name, ids):
+        return [{"dimension": name, "items": [{"id": i} for i in ids]}] if ids else []
+
+    columns = axis("dx", list(data_ids(view)))
+    for row in view.get("dataElementDimensions", []):
+        column = {"dimension": row["dataElement"]["id"], "items": []}
+        columns.append(column | {k: row[k] for k in ("filter",) if row.get(k)})
+    # The server numbers the layers itself. Sending an old id makes updates fail.
+    return {k: v for k, v in view.items() if k != "id"} | {
+        "columns": columns,
+        "rows": axis("ou", units),
+        "filters": axis("pe", periods),
+    }
+
+
+def save(path, item):
+    """Create the object, or replace the one with the same id."""
+    if call("GET", f"{path}/{item['id']}?fields=id")[0] == 200:
+        send("PUT", f"{path}/{item['id']}", item)
+    else:
+        send("POST", path, item)
+
+
 def load_metadata(folder):
     everything = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
     places = {k: v for k, v in everything.items() if k in HIERARCHY}
-    rest = {k: v for k, v in everything.items() if k not in HIERARCHY}
+    # Option sets come first because an attribute can use one.
+    attributes = {k: everything.pop(k) for k in ("optionSets", "options", "attributes")}
+    # DHIS2 42.5.2 cannot import maps as metadata. It does not connect the objects
+    # that a map layer names, so each map goes through the maps API.
+    maps = everything.pop("maps")
+    last = {k: v for k, v in everything.items() if k in LAST}
+    forms = {k: v for k, v in everything.items() if k not in HIERARCHY | SAVED | LAST}
+    saved = {k: v for k, v in everything.items() if k in SAVED}
     options = "importStrategy=CREATE_AND_UPDATE&atomicMode=ALL"
     print("places", send("POST", f"metadata?{options}", places)["response"]["stats"])
     me = send("GET", "me?fields=id")["id"]
@@ -88,7 +161,19 @@ def load_metadata(folder):
         "teiSearchOrganisationUnits",
     ):
         send("POST", f"users/{me}/{field}", root)
-    print("forms", send("POST", f"metadata?{options}", rest)["response"]["stats"])
+    for name, part in (
+        ("attributes", attributes),
+        ("forms", forms),
+        ("saved", saved),
+        ("last", last),
+    ):
+        reply = send("POST", f"metadata?{options}", part)
+        print(name, reply["response"]["stats"], flush=True)
+        if name == "saved":
+            for item in maps:
+                views = [with_axes(v) for v in item["mapViews"]]
+                save("maps", item | {"mapViews": views})
+            print("maps", len(maps), flush=True)
 
 
 def load_values(folder):
@@ -145,11 +230,7 @@ def load_dashboards(_folder):
         ("dashboards", dashboards.dashboards()),
     ):
         for item in items:
-            exists = call("GET", f"{path}/{item['id']}?fields=id")[0] == 200
-            if exists:
-                send("PUT", f"{path}/{item['id']}", item)
-            else:
-                send("POST", path, item)
+            save(path, item)
         print(path, len(items))
 
 

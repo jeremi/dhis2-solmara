@@ -2,7 +2,7 @@ from collections import Counter
 
 import pytest
 
-from solmara_dhis2 import figures, package, records, simulate, world
+from solmara_dhis2 import figures, package, records, reuse, simulate, world
 from solmara_dhis2.hierarchy import facility_id
 
 
@@ -171,6 +171,7 @@ def test_the_package_assigns_every_facility():
     metadata = package.build()
     for kind in ("dataSets", "programs"):
         for item in metadata[kind]:
-            assert len(item["organisationUnits"]) == 261
+            if item["id"] in reuse.NATIONAL:
+                assert len(item["organisationUnits"]) == 261
     keys = [i["id"] for items in metadata.values() for i in items]
     assert len(keys) == len(set(keys))

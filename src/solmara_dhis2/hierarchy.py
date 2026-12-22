@@ -49,7 +49,21 @@ GROUPS = {
     ("zone", "outer-island"): ("Outer island", "Île éloignée"),
     ("zone", "remote-highland"): ("Remote highland", "Hautes terres isolées"),
 }
-KEPT_GROUP_IDS = {("ownership", "public"): "oRVt7g429ZO"}
+# Groups with the same meaning in both countries keep the demo id, so saved charts
+# that name a group still work. The four areas become the four provinces.
+KEPT_GROUP_IDS = {
+    ("ownership", "public"): "oRVt7g429ZO",
+    ("type", "hospital"): "tDZVQ1WtwpA",
+    ("type", "health-centre"): "CXw2yu5fodb",
+    ("type", "nursing-station"): "EYbopBOJWsW",
+    ("location", "urban"): "f25dqv3Y7Z0",
+    ("location", "rural"): "GGghZsfu7qV",
+    ("province", "XS-01"): "J40PpdN4Wkk",
+    ("province", "XS-02"): "jqBqIXoXpfy",
+    ("province", "XS-03"): "nlX2VoouN63",
+    ("province", "XS-04"): "b0EsAxm8Nge",
+}
+LEVEL_GROUPS = {0: "RpbiCJpIYEj", 2: "w1Atoz18PCL", 3: "gzcv65VyaGq"}
 LEVELS = (
     (1, "Country", "Pays"),
     (2, "District", "District"),
@@ -97,6 +111,7 @@ def build():
             elif level == 3:
                 unit["parent"] = {"id": area_id(p["parent_code"])}
             units.append(unit)
+            members["level", level].append(unit["id"])
 
     places = {
         p["place_id"]: p
@@ -156,6 +171,18 @@ def build():
                 "dataDimension": True,
                 "includeSubhierarchyInAnalytics": kind == "province",
                 "organisationUnitGroups": inside,
+                "sharing": PUBLIC_ACCESS,
+            }
+        )
+    for level, (_, label, french_label) in zip(LEVEL_GROUPS, LEVELS, strict=False):
+        groups.append(
+            {
+                "id": LEVEL_GROUPS[level],
+                "code": f"SOLMARA_{label}".upper(),
+                "name": label,
+                "shortName": label,
+                "translations": french(french_label),
+                "organisationUnits": [{"id": m} for m in members["level", level]],
                 "sharing": PUBLIC_ACCESS,
             }
         )

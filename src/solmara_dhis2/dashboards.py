@@ -112,9 +112,8 @@ def visualizations():
     ]  # fmt: skip
 
 
-def view(key, layer, item, period, units, **options):
+def view(layer, item, period, units, **options):
     return {
-        "id": uid("mapview", key),
         "layer": layer,
         "columns": [axis("dx", [item])],
         "rows": [axis("ou", units)],
@@ -146,20 +145,20 @@ def maps():
         map_of(
             "fever", "Malaria per 1,000 residents, week of 23 March 2026",
             "One commune by the lake is above the alert level.",
-            view("fever", "thematic", additions.INCIDENCE, "2026W13",
+            view("thematic", additions.INCIDENCE, "2026W13",
                  [MARINDI, COMMUNES],
                  legendSet={"id": additions.ALERT_COLOURS}, labels=True),
         ),
         map_of(
             "penta", "Third vaccine dose, percent of children, 2025",
             "Coverage falls with distance from the towns.",
-            view("penta", "thematic", PENTA3, "2025", [ROOT_ID, DISTRICTS],
+            view("thematic", PENTA3, "2025", [ROOT_ID, DISTRICTS],
                  labels=True, **even),
         ),
         map_of(
             "storm", "Reports on time by district, February 2025",
             "The five districts in the path of the cyclone.",
-            view("storm", "thematic", "BfMAe6Itzgt.REPORTING_RATE_ON_TIME", "202502",
+            view("thematic", "BfMAe6Itzgt.REPORTING_RATE_ON_TIME", "202502",
                  [ROOT_ID, DISTRICTS], labels=True, **even),
         ),
     ]  # fmt: skip

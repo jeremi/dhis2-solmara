@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from solmara_dhis2 import additions, hierarchy
+from solmara_dhis2 import additions, hierarchy, reuse
 from solmara_dhis2.uid import uid
 
 REUSED = Path(__file__).resolve().parents[2] / "metadata/reused.json"
@@ -81,7 +81,8 @@ def build():
         if u["id"] in hierarchy.facility_ids()
     ]
     for item in metadata["dataSets"] + metadata["programs"]:
-        item["organisationUnits"] = facilities
+        if item["id"] in reuse.NATIONAL | {additions.PLANNING}:
+            item["organisationUnits"] = facilities
     return metadata
 
 

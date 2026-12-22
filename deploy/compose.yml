@@ -25,11 +25,8 @@ services:
       JAVA_OPTS: -Xms512m -Xmx2600m
     volumes:
       - ./dhis.conf:/opt/dhis2/dhis.conf:ro
-      - files:/opt/dhis2/files
     ports: ["127.0.0.1:8085:8080"]
     mem_limit: 3500m
 volumes:
   db:
     name: dhis2-solmara-data
-  files:
-    name: dhis2-solmara-files

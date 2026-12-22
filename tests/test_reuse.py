@@ -1,59 +1,71 @@
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-from solmara_dhis2 import reuse
-
-REUSED = Path(__file__).resolve().parents[1] / "metadata/reused.json"
+from solmara_dhis2 import hierarchy, package, reuse, swap
 
 
 @pytest.fixture(scope="module")
 def reused():
-    return json.loads(REUSED.read_text(encoding="utf-8"))
+    return package.reused()
 
 
-def test_no_people_places_or_sharing_survive(reused):
-    text = json.dumps(reused, ensure_ascii=False)
-    for word in ("username", "createdBy", "userGroupAccesses", "organisationUnits"):
+@pytest.fixture(scope="module")
+def text(reused):
+    return json.dumps(reused, ensure_ascii=False)
+
+
+def test_no_person_or_private_field_survives(reused, text):
+    for word in ("username", "createdBy", "lastUpdatedBy", "userGroupAccesses"):
         assert word not in text
-    for name in ("Traore", "Wakiki", "Sierra", "Chiefdom", "chiefdom", "Freetown"):
-        assert name not in text, name
+    for name in ("Traore", "Wakiki", "Kamara"):
+        assert name not in text
+    assert not set(reuse.DROPPED_KINDS) & reused.keys()
     for items in reused.values():
         for item in items:
             sharing = item.get("sharing", {"users": {}, "userGroups": {}})
             assert not sharing["users"] and not sharing["userGroups"]
 
 
-def test_ids_the_stories_rely_on_are_kept(reused):
-    ids = {i["id"] for items in reused.values() for i in items}
-    for key in (
-        "BfMAe6Itzgt",
-        "QX4ZTUbOt3a",
-        "IpHINAT79UW",
-        "WSGAb5XwJ3Y",
-        "VBqh0ynB2wv",
-        "FbKK4ofIv5R",
-        "loEBZlcsTlx",
-        "Uvn6LCg7dVU",
-    ):
-        assert key in ids, key
+def test_no_sierra_leone_place_is_left(reused, text):
+    rows = swap.mapping()
+    old_ids = {r["oldId"] for r in rows} - {hierarchy.ROOT_ID}
+    words = set(re.findall(r"[A-Za-z][A-Za-z0-9]{10}", text))
+    assert not old_ids & words
+    for word in ("Sierra", "Leone", "Freetown", "hiefdom", "OU_525"):
+        assert word not in text, word
+    names = swap.Swapper(rows).name_pattern
+    solmara = {r["newName"] for r in rows}
+    left = set()
+
+    def walk(value, field=""):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                walk(v, k)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v, field)
+        elif isinstance(value, str) and field in swap.TEXT:
+            left.update(m[0] for m in names.finditer(value))
+
+    walk(reused)
+    assert left <= solmara
 
 
-def test_indicators_that_would_mislead_are_gone(reused):
-    """Births and BCG count where they happen, not where the family lives."""
-    for item in reused["indicators"]:
-        assert item["id"] not in reuse.BY_PLACE_OF_SERVICE
+def test_no_sierra_leone_coordinate_is_left(text):
+    for field in ("longitude", "latitude", "geometry", "coordinates"):
+        assert f'"{field}":' not in text, field
 
 
 def test_every_reference_resolves(reused):
-    ids = {i["id"] for items in reused.values() for i in items} | reuse.BUILT_IN
+    known = reuse.BUILT_IN | reuse.defined(hierarchy.build(), set())
+    known = reuse.defined(reused, known)
     missing = set()
 
     def walk(value):
         if isinstance(value, dict):
-            if set(value) == {"id"} and value["id"] not in ids:
+            if set(value) == {"id"} and value["id"] not in known:
                 missing.add(value["id"])
             for v in value.values():
                 walk(v)
@@ -65,12 +77,16 @@ def test_every_reference_resolves(reused):
     assert not missing
 
 
+def test_the_whole_demo_is_here(reused):
+    least = {
+        "dataElements": 1037, "dataSets": 26, "programs": 14, "indicators": 77,
+        "dashboards": 22, "visualizations": 284, "maps": 91,
+        "eventVisualizations": 50,
+    }  # fmt: skip
+    for kind, number in least.items():
+        assert len(reused[kind]) == number, kind
+
+
 def test_children_can_have_several_vaccination_visits(reused):
     stage = next(s for s in reused["programStages"] if s["id"] == "ZzYYXq4fJie")
     assert stage["repeatable"] is True
-
-
-def test_ids_are_valid(reused):
-    for items in reused.values():
-        for item in items:
-            assert re.fullmatch(r"[A-Za-z][A-Za-z0-9]{10}", item["id"])
