@@ -40,3 +40,11 @@ def test_ids_and_names_are_swapped_in_text_and_formulas():
     assert s.swap({"name": "Body weight. Boys. Kono"})["name"].startswith(
         "Body weight. Boys. "
     )
+
+
+def test_a_short_facility_name_is_swapped_and_none_is_left():
+    s = swap.Swapper(swap.mapping())
+    after = s.swap({"name": "Narratives Ngelehun Oct 2014"})
+    assert after["name"] == "Narratives Varen Orchard Oct 2014"
+    reused = swap.MAPPING.parents[1] / "metadata/reused.json"
+    assert "Ngelehun" not in reused.read_text(encoding="utf-8")

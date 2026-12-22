@@ -108,6 +108,8 @@ class Swapper:
             if len(r["oldName"]) > (3 if int(r["level"]) == 3 else 2):
                 names.setdefault(r["oldName"], r["newName"])
         names.setdefault("Bo", "Marindi")
+        # Two saved charts shorten the name of this health centre.
+        names.setdefault("Ngelehun", "Varen Orchard")
         ordered = sorted(names, key=len, reverse=True)
         self.names = names
         self.name_pattern = re.compile(
