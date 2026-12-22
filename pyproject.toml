@@ -1,0 +1,26 @@
+[project]
+name = "solmara-dhis2"
+version = "0.1.0"
+description = "DHIS2 import files and demo data for Solmara"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.solmara]
+# Commits of dpgcollaborative/solmara-atlas. Population comes from a second branch until the two are merged.
+atlas = "../solmara-atlas-health"
+health-commit = "1ed28869f573258f8dd737b0cec9032907e67211"
+population-commit = "d1e27cbf00cb0bb0bf52add222533db818c34581"
