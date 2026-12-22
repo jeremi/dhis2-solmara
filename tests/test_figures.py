@@ -1,0 +1,137 @@
+"""Monthly figures, weekly reports and stock, with one test for each story pattern."""
+
+from collections import Counter, defaultdict
+from datetime import date
+
+import pytest
+
+from solmara_dhis2 import figures, simulate, world
+
+FIXED = "pq2XI5kz2BY"
+ANC1, MEASLES = "fbfJHSPpUQD", "YtbsuPPo010"
+
+
+@pytest.fixture(scope="module")
+def monthly():
+    """Reported values by data element, month and facility."""
+    result = defaultdict(int)
+    for v in figures.monthly_values():
+        result[v.element, v.period, v.facility] += v.value
+    return result
+
+
+@pytest.fixture(scope="module")
+def reports():
+    return figures.reports()
+
+
+def test_reported_figures_equal_the_records(monthly, reports):
+    first, measles = Counter(), Counter()
+    for w in simulate.women():
+        for v in w.visits:
+            first[v.day.strftime("%Y%m"), w.clinic] += v.number == 1
+        for d in w.child.doses:
+            measles[d.day.strftime("%Y%m"), d.facility] += d.vaccine == "measles-1"
+    for d in simulate.casimo().doses:
+        measles[d.day.strftime("%Y%m"), d.facility] += 1
+    first["202509", simulate.ODRENA] = 130  # The typing error is only in the report.
+    for element, counts in ((ANC1, first), (MEASLES, measles)):
+        for (month, facility), n in counts.items():
+            sent = (facility, month) in reports
+            assert monthly[element, month, facility] == (n if sent else 0)
+
+
+def test_reporting_follows_the_assumptions(reports):
+    everything = len(world.facilities()) * len(figures.MONTHS)
+    assert 0.90 < len(reports) / everything < 0.99
+    late = sum(r.sent > r.due for r in reports.values()) / len(reports)
+    assert 0.04 < late < 0.15
+
+
+def test_storm_makes_facilities_late_and_only_a_few_are_closed(reports):
+    def on_time(districts, month):
+        keys = [k for k, f in world.facilities().items() if f.district in districts]
+        sent = [reports.get((k, month)) for k in keys]
+        return sum(bool(r) and r.sent <= r.due for r in sent) / len(keys)
+
+    hit = figures.STORM_DISTRICTS
+    rest = {f.district for f in world.facilities().values()} - hit
+    assert 0.5 < on_time(hit, "202502") < 0.7
+    assert on_time(rest, "202502") > 0.8 and on_time(hit, "202408") > 0.75
+    silent = {
+        k
+        for k, f in world.facilities().items()
+        if f.district in hit and (k, "202502") not in reports
+    }
+    assert silent == figures.STORM_CLOSED and 3 <= len(silent) <= 8
+
+
+def test_typing_error_stands_out_only_in_odrena(monthly):
+    assert monthly[ANC1, "202509", simulate.ODRENA] == 130
+    others = [
+        monthly[ANC1, m, simulate.ODRENA] for m in figures.MONTHS if m != "202509"
+    ]
+    assert max(others) < 30
+    marindi = [k for k, f in world.facilities().items() if f.district == "XS-0202"]
+    total = {m: sum(monthly[ANC1, m, k] for k in marindi) for m in figures.MONTHS}
+    assert max(total, key=total.get) == "202509"
+
+
+def test_only_talmera_crosses_the_malaria_alert():
+    commune, district = defaultdict(int), defaultdict(int)
+    for (facility, week), cases in figures.malaria_weeks().items():
+        f = world.facilities()[facility]
+        commune[f.commune, week] += cases
+        district[f.district, week] += cases
+    residents = defaultdict(int)
+    for shares in world.catchment_shares().values():
+        for facility, n in shares.items():
+            residents[world.facilities()[facility].commune] += n
+            residents[world.facilities()[facility].district] += n
+
+    def above(counts):
+        return {
+            key
+            for key, n in counts.items()
+            if n >= 5 and 1000 * n / residents[key[0]] >= 2
+        }
+
+    weeks = {"2026W11", "2026W12", "2026W13", "2026W14"}
+    assert above(commune) == {("XS-020203", w) for w in weeks}
+    assert above(district) == set()
+
+
+def test_fenyr_stock_gives_the_warning_in_october():
+    stock = figures.stock()
+    level = figures.reorder_level(simulate.FENYR)
+    end = {m: s.end for (k, m), s in stock.items() if k == simulate.FENYR}
+    assert end["202509"] > level > end["202510"] > end["202511"] > end["202512"] == 0
+    assert end["202601"] == end["202602"] == 0 < end["202603"]
+    assert min(n for m, n in end.items() if m > "202603") > 0
+
+
+def test_stock_always_adds_up(monthly):
+    previous = {}
+    for (facility, month), s in sorted(figures.stock().items()):
+        assert s.end == s.start + s.received - s.dispensed - s.discarded >= 0
+        assert min(s.start, s.received, s.dispensed, s.discarded) >= 0
+        assert s.start == previous.get(facility, s.start)
+        previous[facility] = s.end
+        if (facility, month) in figures.reports():
+            assert s.dispensed == monthly[MEASLES, month, facility]
+
+
+def test_population_adds_up_to_the_country():
+    total = Counter()
+    for v in figures.population_values():
+        total[v.element, v.period] += v.value
+    assert total["WUg3MYWQ7pt", "2026"] == 1_318_200
+    assert 23_728 < total["h0xKKjijTdI", "2026"] < 26_000
+
+
+def test_values_are_whole_and_within_the_period():
+    for v in figures.all_values():
+        assert isinstance(v.value, int) and v.value >= 0
+        assert v.period[:4] in {"2024", "2025", "2026"}
+    assert figures.MONTHS[0] == "202401" and figures.MONTHS[-1] == "202611"
+    assert max(r.sent for r in figures.reports().values()) <= date(2026, 12, 20)
