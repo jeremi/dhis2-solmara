@@ -24152,7 +24152,7 @@
 ],
 "url": "",
 "valueType": "NUMBER",
-"zeroIsSignificant": false
+"zeroIsSignificant": true
 },
 {
 "aggregationLevels": [],
@@ -32963,7 +32963,7 @@
 ],
 "url": "",
 "valueType": "NUMBER",
-"zeroIsSignificant": false
+"zeroIsSignificant": true
 },
 {
 "aggregationLevels": [],
@@ -33771,7 +33771,7 @@
 ],
 "url": "",
 "valueType": "NUMBER",
-"zeroIsSignificant": false
+"zeroIsSignificant": true
 },
 {
 "aggregationLevels": [],
@@ -40848,7 +40848,7 @@
 ],
 "url": "",
 "valueType": "NUMBER",
-"zeroIsSignificant": false
+"zeroIsSignificant": true
 },
 {
 "aggregationLevels": [],
@@ -46457,7 +46457,7 @@
 ],
 "url": "",
 "valueType": "NUMBER",
-"zeroIsSignificant": false
+"zeroIsSignificant": true
 },
 {
 "aggregationLevels": [],
@@ -46906,7 +46906,7 @@
 "shortName": "Malaria",
 "translations": [],
 "valueType": "INTEGER_ZERO_OR_POSITIVE",
-"zeroIsSignificant": false
+"zeroIsSignificant": true
 },
 {
 "aggregationLevels": [],

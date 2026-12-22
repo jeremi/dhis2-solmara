@@ -188,6 +188,12 @@ def monthly_values():
     key = (REPRODUCTIVE, ANTENATAL[1], FIXED, month, facility)
     assert counts[key] == true
     counts[key] = typed
+    # A clinic that gave no measles vaccine reports zero. Leaving it out would look
+    # like a missing report.
+    for facility, month in reports():
+        if world.facilities()[facility].vaccines_at == facility:
+            combo = AGE_AND_PLACE[False, False]
+            counts[CHILD_HEALTH, DOSES["measles-1"][0], combo, month, facility] += 0
     return [
         Value(*key, n)
         for key, n in sorted(counts.items())
@@ -331,7 +337,13 @@ def stock_values():
 def staffing_values():
     for r in atlas.table("data/health/staffing.csv"):
         if r["facilityId"] in world.facilities():
-            for period in ("2024S1", "2024S2", "2025S1", "2025S2", "2026S1", "2026S2"):
+            for period in (
+                "2024S1",
+                "2024S2",
+                "2025S1",
+                "2025S2",
+                "2026S1",
+            ):  # The second half of 2026 is not over.
                 yield Value(
                     STAFFING,
                     MIDWIVES,

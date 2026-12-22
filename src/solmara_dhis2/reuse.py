@@ -56,6 +56,12 @@ NATIONAL = {
     CHILD_HEALTH, REPRODUCTIVE, "aLpVgfXiz0f", "TuL8IOPzpHh", "Nyh6laLdBEJ",
     "N4fIX1HL3TQ", "IpHINAT79UW", "WSGAb5XwJ3Y", "VBqh0ynB2wv",
 }  # fmt: skip
+# Malaria cases, measles doses given, and measles vaccine in stock, received, used
+# and lost.
+ZERO_COUNTS = (
+    "vq2qO3eTrNi", "YtbsuPPo010", "vEAo4KwsAzl", "XNrjXqZrHD8", "lVknokmR4Ip",
+    "FvKdfA2SuWI",
+)  # fmt: skip
 # DHIS2 creates these four itself, with the same ids everywhere.
 BUILT_IN = {"bjDvmb4bfuf", "HllvX50cXC0", "xYerKDKCefk", "GLevLNI9wkl"}
 SAVED_ITEMS = (
@@ -89,6 +95,9 @@ def adapt(objects):
     objects["dataSets"]["TuL8IOPzpHh"]["categoryCombo"] = {"id": "bjDvmb4bfuf"}
     for key in (CHILD_HEALTH, REPRODUCTIVE):
         objects["dataSets"][key].update(timelyDays=10, openFuturePeriods=0)
+    # An empty fridge and a week without malaria are findings, not gaps.
+    for key in ZERO_COUNTS:
+        objects["dataElements"][key]["zeroIsSignificant"] = True
     # Record numbers are supplied by the generator and stay the same.
     number = objects["trackedEntityAttributes"]["lZGmxYbs97q"]
     number["generated"] = False

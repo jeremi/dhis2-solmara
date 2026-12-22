@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from solmara_dhis2 import figures, simulate, world
+from solmara_dhis2 import figures, package, simulate, world
 
 FIXED = "pq2XI5kz2BY"
 ANC1, MEASLES = "fbfJHSPpUQD", "YtbsuPPo010"
@@ -123,6 +123,17 @@ def test_fenyr_stock_gives_the_warning_in_october():
     assert end["202509"] > level > end["202510"] > end["202511"] > end["202512"] == 0
     assert end["202601"] == end["202602"] == 0 < end["202603"]
     assert min(n for m, n in end.items() if m > "202603") > 0
+
+
+def test_an_empty_fridge_is_reported_as_zero():
+    values = {(v.element, v.period, v.facility): v.value for v in figures.all_values()}
+    for month in ("202601", "202602"):
+        assert values[MEASLES, month, simulate.FENYR] == 0
+        assert values["vEAo4KwsAzl", month, simulate.FENYR] == 0
+    significant = {
+        e["id"] for e in package.reused()["dataElements"] if e["zeroIsSignificant"]
+    }
+    assert {MEASLES, "vEAo4KwsAzl", figures.MALARIA} <= significant
 
 
 def test_stock_always_adds_up(monthly):

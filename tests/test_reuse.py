@@ -80,11 +80,19 @@ def test_every_reference_resolves(reused):
 def test_the_whole_demo_is_here(reused):
     least = {
         "dataElements": 1037, "dataSets": 26, "programs": 14, "indicators": 77,
-        "dashboards": 22, "visualizations": 284, "maps": 91,
+        "dashboards": 22, "visualizations": 284, "maps": 89,
         "eventVisualizations": 50,
     }  # fmt: skip
     for kind, number in least.items():
         assert len(reused[kind]) == number, kind
+
+
+def test_only_satellite_maps_are_missing(reused):
+    """Two of the 91 maps show night-time light, which Solmara does not have."""
+    for saved in reused["maps"]:
+        assert saved["mapViews"], saved["name"]
+        for view in saved["mapViews"]:
+            assert view["layer"] not in reuse.REAL_WORLD_LAYERS
 
 
 def test_children_can_have_several_vaccination_visits(reused):
