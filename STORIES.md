@@ -34,7 +34,7 @@ The minutes are estimates. Nobody has rehearsed them with an audience.
 
 **What it shows:** one person's care followed across facilities, with a link to the civil registry. The number is part of the demo data. No live connection to OpenCRVS is running.
 
-**If someone asks:** *Average weight* in the side panel is a definition from the original DHIS2 demo and does not suit this record. Use the weights in the table.
+**If someone asks:** *Weight gained since birth* in the side panel is the latest weight minus the birth weight, 2,980 g.
 
 **Reset:** nothing changes.
 

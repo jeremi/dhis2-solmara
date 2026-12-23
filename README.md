@@ -4,7 +4,7 @@ Solmara is an invented island country. This project turns its [atlas](https://gi
 
 ## Start it
 
-You need Docker, [uv](https://docs.astral.sh/uv/), about 6 GB of free memory and a clone of the atlas beside this folder, under the name used below. `pyproject.toml` names that folder and the atlas commits to read.
+You need Docker, [uv](https://docs.astral.sh/uv/), about 7 GB of free memory and a clone of the atlas beside this folder, under the name used below. `pyproject.toml` names that folder and the atlas commits to read.
 
 ```sh
 git clone https://github.com/jeremi/dhis2-solmara.git
@@ -28,23 +28,36 @@ Wait for DHIS2 to answer at `http://127.0.0.1:8085` before the last command. Sig
 | 26 forms, 14 programmes, 77 indicators, 20 dashboards and their charts and maps | The public Sierra Leone demo, without its people, places, sharing rules or data |
 | Monthly figures from January 2024 to November 2026 for all facilities | Counted from simulated women and children |
 | Care records for the Marindi district and Pyr | The same women and children |
+| Malaria cases on the map since January 2025 | The weekly reports, one point for each case |
+| Hospital stays since January 2025, without names | Every simulated birth in a facility, the malaria cases, and [admission rates](assumptions/admissions.csv) |
 | Seven more dashboards | Written for the eight [stories](STORIES.md) |
 
 **Figures and records agree.** `simulate.py` creates each pregnancy and child once. The monthly figures count them, and the records show them. When a facility sent no report, the records exist and the figure is missing, as in real life.
+
+## Health assumptions
+
+The atlas holds the first assumptions, such as coverage and the yearly cases of each condition. The tables in [`assumptions`](assumptions) add the rest. Change a number there, build again, and the demo follows.
+
+| Table | What it sets |
+| --- | --- |
+| [Clinic visits](assumptions/clinic-visits.csv) | Illness by age, return visits and referrals |
+| [Admissions](assumptions/admissions.csv) | Hospital stays by diagnosis, age, length and outcome |
+| [Prevention](assumptions/prevention.csv) | Nets, preventive malaria treatment, breastfeeding and wasting by zone |
+| [Malaria programme](assumptions/malaria-programme.csv) | Districts that give nets and preventive treatment |
+
+Malaria is low in Solmara. WHO recommends preventive treatment in pregnancy for areas of moderate to high transmission in Africa. In this story, Solmara once gave it more widely and is withdrawing with care, so five districts still give it, never before the thirteenth week. Ten districts give nets. Elsewhere those maps show no data, not zero.
+
+Brenholm and Ketterin have no hospital. Their stays are all births, and other patients are counted where they are treated.
+
+**These are invented planning figures.** An AI reviewer checked them for plausibility on 23 December 2026. No health specialist has reviewed them yet.
 
 ## Places
 
 `mapping/places.csv` lists each of the 1,332 Sierra Leone places with the Solmara place that takes its role: a district for a district, a hospital for a hospital. Several old places can share a new one. Every saved chart, map and report uses the new places, and a test finds no old name, id or coordinate.
 
-## What stays empty
+## What has data
 
-Figures exist for antenatal care, births, vaccination, malaria, staff, vaccine stock and reporting. On 22 December 2026 all 20 reused dashboards opened without an error:
-
-| State | Dashboards |
-| --- | --- |
-| All charts and maps have data | Delivery, Immunization, Immunization data, Reporting Rates, Reporting Reproductive Health, Staffing |
-| Some are empty | Antenatal Care, Cases Malaria, Disease Surveillance, EE maps, Inpatient BMI, Key Indicators, Measles, Mother and Child Health, Nutrition, Visits ANC |
-| All are empty | Inpatient Discharge, Inpatient Morbidity Mortality, Inpatient Visit Overview, Malnutrition |
+On 23 December 2026 all 20 reused dashboards opened with data in every chart and map. The forms and programmes that no dashboard uses, such as tuberculosis and HIV care, have no records.
 
 Figures end in November 2026, so charts for the whole of 2026 look like a decline. Births and BCG doses are counted where they happen, so a district with a hospital can pass 100%.
 
@@ -64,13 +77,17 @@ Figures end in November 2026, so charts for the whole of 2026 look like a declin
 - Monthly reports are due after 10 days, so late and missing reports can be told apart.
 - Vaccine stock is no longer split by donor project.
 - Record numbers come from the generator.
+- A child's page shows the weight gained since birth. The average weight it showed before was wrong for a child with several visits.
+- The diarrhoea rate under five counts all new cases in children under five. The reused formula left most of them out and counted adults.
+- Four indicators on height and body mass now match their names. One for boys of ten counted boys of five.
+- Charts of bed nets and preventive malaria treatment say "programme districts", because the programmes do not run everywhere.
 - The Child Programme has a list of children who missed a visit, and its visits show weight and doses.
 - Zeros are stored for vaccine stock, measles doses and malaria, and shown in charts, so an empty fridge does not look like a missing report.
 - One rule on phone numbers is gone, since it only accepted numbers with 555.
 
 ## Check it
 
-`browser/shots.py` and `browser/records.py` open every story and save screenshots. `browser/correction.py` corrects the Odrena report and puts the mistake back.
+`browser/shots.py` and `browser/records.py` open every story and save screenshots. `browser/reused.py` opens the 20 reused dashboards and lists charts without data. `browser/correction.py` corrects the Odrena report and puts the mistake back.
 
 ```sh
 uv run pytest

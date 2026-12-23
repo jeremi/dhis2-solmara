@@ -28,6 +28,7 @@ AGE_AND_PLACE = {
     (True, True): "hEFKSsPV5et",
 }
 CHILD_HEALTH, REPRODUCTIVE = "BfMAe6Itzgt", "QX4ZTUbOt3a"
+MORBIDITY = "eZDhcZi6FLP"
 POPULATION, STOCK = "aLpVgfXiz0f", "TuL8IOPzpHh"
 WEEKLY, STAFFING = "Nyh6laLdBEJ", "N4fIX1HL3TQ"
 # Demo data elements that count visits and doses.
@@ -77,6 +78,19 @@ class Value:
 class Report:
     due: date
     sent: date
+
+
+@dataclass(frozen=True)
+class Case:
+    """One person with confirmed malaria."""
+
+    facility: str
+    week: str
+    number: int
+    age: int
+    day: date
+    sex: str
+    random: object  # The rest of this person's draws, such as the home.
 
 
 @dataclass(frozen=True)
@@ -275,6 +289,25 @@ def malaria_weeks():
     return cases
 
 
+def malaria_people(facilities=None):
+    """The person behind each case of the weekly reports."""
+    monday = dict(weeks())
+    for (facility, week), count in sorted(malaria_weeks().items()):
+        if facilities is not None and facility not in facilities:
+            continue
+        for number in range(count):
+            random = rng("case", facility, week, number)
+            under_five = random.random() < 0.25
+            age = (
+                random.randint(0, 4)
+                if under_five
+                else int(random.triangular(5, 75, 15))
+            )
+            day = monday[week] + random.randint(0, 6) * DAY
+            sex = random.choice(("Male", "Female"))
+            yield Case(facility, week, number, age, day, sex, random)
+
+
 def supply(zone):
     return next(
         r for r in atlas.table("data/health/vaccine-supply.csv") if r["zone"] == zone
@@ -368,12 +401,16 @@ def staffing_values():
 
 @cache
 def all_values():
+    # Imported here because clinic counts the women and cases of this module.
+    from solmara_dhis2 import clinic
+
     weekly = [
         Value(WEEKLY, MALARIA, DEFAULT, week, facility, n)
         for (facility, week), n in malaria_weeks().items()
     ]
     return [
         *monthly_values(),
+        *clinic.values(),
         *population_values(),
         *weekly,
         *stock_values(),
@@ -387,7 +424,10 @@ def all_values():
 
 def completions():
     for (facility, month), report in sorted(reports().items()):
-        for dataset in (CHILD_HEALTH, REPRODUCTIVE):
+        forms = [CHILD_HEALTH, REPRODUCTIVE]
+        if not world.facilities()[facility].is_hospital:
+            forms.append(MORBIDITY)
+        for dataset in forms:
             yield {
                 "dataSet": dataset,
                 "period": month,

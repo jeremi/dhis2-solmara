@@ -10,7 +10,7 @@ from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
-from solmara_dhis2 import atlas, figures, package, simulate, world
+from solmara_dhis2 import admissions, atlas, figures, package, simulate, world
 from solmara_dhis2.hierarchy import facility_id
 from solmara_dhis2.uid import uid
 from solmara_dhis2.world import DETAIL_DISTRICT, END, PYR_COMMUNE, START, rng
@@ -263,37 +263,24 @@ def entities():
 
 @cache
 def malaria_cases():
-    """One anonymous event for each case in the weekly reports of Marindi in 2026."""
+    """One anonymous event for each case in the weekly reports since January 2025."""
     events = []
-    monday = dict(figures.weeks())
-    for (key, week), count in sorted(figures.malaria_weeks().items()):
-        f = world.facilities()[key]
-        if f.district != DETAIL_DISTRICT or not week.startswith("2026"):
+    for case in figures.malaria_people():
+        if not case.week.startswith(("2025", "2026")):
             continue
-        for number in range(count):
-            random = rng("case", key, week, number)
-            under_five = random.random() < 0.25
-            age = (
-                random.randint(0, 4)
-                if under_five
-                else int(random.triangular(5, 75, 15))
-            )
-            item = event(
-                CASES,
-                CASE_STAGE,
-                f"case/{key}/{week}/{number}",
-                monday[week] + random.randint(0, 6) * DAY,
-                key,
-                {
-                    "qrur9Dvnyt5": age,
-                    "oZg33kd9taw": random.choice(("Male", "Female")),
-                },
-            )
-            item["geometry"] = {
-                "type": "Point",
-                "coordinates": household(random, f),
-            }
-            events.append(item)
+        item = event(
+            CASES,
+            CASE_STAGE,
+            f"case/{case.facility}/{case.week}/{case.number}",
+            case.day,
+            case.facility,
+            {"qrur9Dvnyt5": case.age, "oZg33kd9taw": case.sex},
+        )
+        item["geometry"] = {
+            "type": "Point",
+            "coordinates": household(case.random, world.facilities()[case.facility]),
+        }
+        events.append(item)
     return events
 
 
@@ -329,10 +316,12 @@ def write(folder):
     for name, content in (
         ("tracker.json", {"trackedEntities": everyone}),
         ("cases.json", {"events": malaria_cases()}),
+        ("stays.json", {"events": admissions.events()}),
         ("birth-notification.json", birth_notification()),
     ):
         (folder / name).write_text(json.dumps(content), encoding="utf-8")
     print(len(everyone), "people", events, "events", len(malaria_cases()), "cases")
+    print(len(admissions.events()), "hospital stays")
 
 
 if __name__ == "__main__":

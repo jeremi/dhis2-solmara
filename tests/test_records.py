@@ -150,8 +150,7 @@ def test_malaria_cases_equal_the_weekly_report():
     cases = Counter(c["orgUnit"] for c in records.malaria_cases())
     weekly = Counter()
     for (facility, week), n in figures.malaria_weeks().items():
-        f = world.facilities()[facility]
-        if f.district == "XS-0202" and week.startswith("2026"):
+        if week.startswith(("2025", "2026")):
             weekly[facility_id(facility)] += n
     assert cases == +weekly
 
@@ -191,3 +190,14 @@ def test_the_waiting_list_asks_for_overdue_visits_of_children():
         if r["displayInReports"]
     }
     assert {records.PENTA_DOSE, package.BCG_DOSE} <= shown
+
+
+def test_the_child_page_shows_weight_gained_and_no_average():
+    """With several visits DHIS2 works out the average weight wrongly."""
+    shown = {
+        i["name"]
+        for i in package.build()["programIndicators"]
+        if i["program"]["id"] == records.CHILDREN and i.get("displayInForm")
+    }
+    assert "Average weight (g)" not in shown
+    assert "Weight gained since birth (g)" in shown

@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: local-only
     command: postgres -c shared_buffers=512MB -c work_mem=32MB -c max_locks_per_transaction=256 -c jit=off
     volumes: [db:/var/lib/postgresql/data]
-    mem_limit: 2g
+    mem_limit: 3g  # Building the analytics tables needs more than 2 GB.
     healthcheck:
       test: pg_isready -U dhis -d dhis2
       interval: 5s

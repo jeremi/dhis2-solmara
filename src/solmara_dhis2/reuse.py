@@ -57,6 +57,7 @@ COMPUTED = re.compile(
 WITH_DATA = {"dataSets", "programs", "programStages", "trackedEntityTypes"}
 # Forms and programmes filled for the whole country.
 CHILD_HEALTH, REPRODUCTIVE = "BfMAe6Itzgt", "QX4ZTUbOt3a"
+MORBIDITY = "eZDhcZi6FLP"
 NATIONAL = {
     CHILD_HEALTH, REPRODUCTIVE, "aLpVgfXiz0f", "TuL8IOPzpHh", "Nyh6laLdBEJ",
     "N4fIX1HL3TQ", "IpHINAT79UW", "WSGAb5XwJ3Y", "VBqh0ynB2wv",
@@ -98,7 +99,7 @@ def adapt(objects):
     )
     # Stock is reported by facility. Sierra Leone splits it by donor project.
     objects["dataSets"]["TuL8IOPzpHh"]["categoryCombo"] = {"id": "bjDvmb4bfuf"}
-    for key in (CHILD_HEALTH, REPRODUCTIVE):
+    for key in (CHILD_HEALTH, REPRODUCTIVE, MORBIDITY):
         objects["dataSets"][key].update(timelyDays=10, openFuturePeriods=0)
     # An empty fridge and a week without malaria are findings, not gaps.
     for key in ZERO_COUNTS:

@@ -202,6 +202,7 @@ def load_records(folder):
     for name, kind, size in (
         ("tracker.json", "trackedEntities", 1000),
         ("cases.json", "events", 1000),
+        ("stays.json", "events", 2000),
     ):
         rows = json.loads((folder / name).read_text())[kind]
         for start in range(0, len(rows), size):
