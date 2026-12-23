@@ -29,4 +29,4 @@ services:
     mem_limit: 3500m
 volumes:
   db:
-    name: dhis2-solmara-data
+    name: ${SOLMARA_DATA:-dhis2-solmara-data}

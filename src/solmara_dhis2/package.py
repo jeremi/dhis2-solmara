@@ -3,8 +3,11 @@
 Usage: python -m solmara_dhis2.package build/metadata.json
 """
 
+import calendar
 import json
+import re
 import sys
+from datetime import date
 from pathlib import Path
 
 from solmara_dhis2 import (
@@ -224,6 +227,140 @@ def remove_sample_feedback(metadata):
     ]
 
 
+def follow_the_atlas_year(metadata):
+    """The fiscal year of Solmara starts on 1 July."""
+    form = next(s for s in metadata["dataSets"] if s["periodType"] == "FinancialApril")
+    form["periodType"] = "FinancialJuly"
+
+
+def count_facilities_by_place(metadata):
+    """Divide by the facilities of the place shown.
+
+    The original counts the public group. That fails for a commune without a
+    facility, and gives the national count for a zone.
+    """
+    count = f"#{{{additions.FACILITIES}}}"
+    basics = {
+        f"#{{{e}}}" for e in (additions.POWER, additions.WATER, additions.INTERNET)
+    }
+    for item in metadata["indicators"]:
+        if item["numerator"] in basics:
+            item["numerator"] += f" + 0 * {count}"
+            item["denominator"] = count
+            item["denominatorDescription"] = "Facilities"
+            item["decimals"] = 0
+
+
+def name_the_family_link(metadata):
+    """People see this name on the page of a mother."""
+    link = next(
+        r
+        for r in metadata["relationshipTypes"]
+        if r["id"] == additions.MOTHER_AND_CHILD
+    )
+    link["name"] = link["fromToName"] = "Mother and child"
+
+
+MONTHS = ["202512", *(f"2026{n:02}" for n in range(1, 12))]
+# What each period meant in December 2026, when the figures ended.
+FIXED_PERIODS = {
+    "TODAY": ["20261130"],
+    "YESTERDAY": ["20261130"],
+    "LAST_3_DAYS": [f"202611{n}" for n in range(28, 31)],
+    "LAST_7_DAYS": [f"202611{n}" for n in range(24, 31)],
+    "LAST_14_DAYS": [f"202611{n}" for n in range(17, 31)],
+    "THIS_MONTH": ["202611"],
+    "LAST_MONTH": ["202611"],
+    "LAST_3_MONTHS": MONTHS[-3:],
+    "LAST_6_MONTHS": MONTHS[-6:],
+    "LAST_12_MONTHS": MONTHS,
+    "MONTHS_THIS_YEAR": MONTHS[1:],
+    "THIS_QUARTER": ["2026Q4"],
+    "LAST_QUARTER": ["2026Q3"],
+    "LAST_4_QUARTERS": ["2025Q4", "2026Q1", "2026Q2", "2026Q3"],
+    "QUARTERS_THIS_YEAR": ["2026Q1", "2026Q2", "2026Q3", "2026Q4"],
+    "LAST_SIX_MONTH": ["2026S1"],
+    "LAST_2_SIXMONTHS": ["2025S2", "2026S1"],
+    "THIS_YEAR": ["2026"],
+    "LAST_YEAR": ["2025"],
+    "LAST_5_YEARS": ["2024", "2025", "2026"],
+    "LAST_10_YEARS": ["2024", "2025", "2026"],
+    "THIS_FINANCIAL_YEAR": ["2026July"],
+    "LAST_FINANCIAL_YEAR": ["2025July"],
+}
+MOVING_NAME = re.compile(
+    r"\b(this and last|this year vs last|this|last)[ -]"
+    r"(two years|(financial )?years?( April)?|six-?months?|quarter|month"
+    r"|\d+ (days|months|quarters|years|m|q))\b",
+    re.IGNORECASE,
+)
+
+
+# How DHIS2 writes a fiscal year, and the month in which it starts.
+FISCAL_YEARS = {"April": 4, "July": 7, "Oct": 10, "Nov": 11}
+
+
+def span(period):
+    """The first and last day or month of a DHIS2 period, as (year, month, day)."""
+    year, rest = int(period[:4]), period[4:]
+    if rest in FISCAL_YEARS:
+        month = FISCAL_YEARS[rest]
+        return (year, month, 0), (year + 1, month - 1, 0)
+    if rest[:1] in ("Q", "S"):
+        size = {"Q": 3, "S": 6}[rest[0]]
+        end = int(rest[1:]) * size
+        return (year, end - size + 1, 0), (year, end, 0)
+    if rest[:1] == "W":
+        monday, sunday = (date.fromisocalendar(year, int(rest[1:]), d) for d in (1, 7))
+        return (
+            (monday.year, monday.month, monday.day),
+            (sunday.year, sunday.month, sunday.day),
+        )
+    one = (year, int(rest[:2] or 0), int(rest[2:4] or 0))
+    return one, one
+
+
+def in_words(periods):
+    """Say which time these periods cover."""
+
+    def say(point):
+        year, month, day = point
+        name = calendar.month_name[month] if month else ""
+        return " ".join(str(part) for part in (day or "", name, year) if part)
+
+    spans = sorted(span(p) for p in periods)
+    first, last = say(spans[0][0]), say(spans[-1][1])
+    if first == last:
+        return first
+    joined = "and" if len(periods) == 2 and all(len(p) == 4 for p in periods) else "to"
+    return f"{first} {joined} {last}"
+
+
+def fix_periods(metadata):
+    """The figures end in November 2026, so no chart may follow today's date."""
+    for kind in ("visualizations", "maps", "eventVisualizations"):
+        for saved in metadata[kind]:
+            for view in saved.get("mapViews", [saved]):
+                moving = [p for p in view.get("rawPeriods") or [] if p in FIXED_PERIODS]
+                fixed = [
+                    p["id"]
+                    for p in view.get("periods") or []
+                    if p["id"] not in FIXED_PERIODS
+                ]
+                for name in moving:
+                    fixed += FIXED_PERIODS[name]
+                if moving:
+                    view["periods"] = [{"id": p} for p in sorted(set(fixed))]
+                    view["rawPeriods"] = []
+                view["relativePeriods"] = {}
+                shown = [p["id"] for p in view.get("periods") or []]
+                if not shown and view.get("startDate") and view.get("endDate"):
+                    days = view["startDate"], view["endDate"]
+                    shown = [day[:10].replace("-", "") for day in days]
+                if shown and MOVING_NAME.search(saved["name"]):
+                    saved["name"] = MOVING_NAME.sub(in_words(shown), saved["name"])
+
+
 def build():
     metadata = {**hierarchy.build(), **reused()}
     add_birth_registration(metadata)
@@ -234,6 +371,10 @@ def build():
     count_diarrhoea_in_children(metadata)
     repair_age_indicators(metadata)
     remove_sample_feedback(metadata)
+    follow_the_atlas_year(metadata)
+    fix_periods(metadata)
+    count_facilities_by_place(metadata)
+    name_the_family_link(metadata)
     types = {t["factor"]: t["id"] for t in metadata["indicatorTypes"]}
     for kind, items in additions.metadata(types).items():
         metadata[kind] = metadata[kind] + items
@@ -243,8 +384,10 @@ def build():
         if u["id"] in hierarchy.facility_ids()
     ]
     for item in metadata["dataSets"] + metadata["programs"]:
-        if item["id"] in reuse.NATIONAL | {additions.PLANNING}:
+        if item["id"] in reuse.NATIONAL | {additions.PLANNING, additions.ASSESSMENT}:
             item["organisationUnits"] = facilities
+        if item["id"] == additions.ASSESSMENT:
+            item["openFuturePeriods"] = 1  # The figures include the year still running.
     # Hospitals do not send the monthly illness form. Only places with beds admit.
     known = world.facilities()
     for key, places in (

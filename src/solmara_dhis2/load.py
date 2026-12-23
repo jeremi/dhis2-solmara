@@ -160,6 +160,9 @@ def load_metadata(folder):
     options = "importStrategy=CREATE_AND_UPDATE&atomicMode=ALL"
     print("places", send("POST", f"metadata?{options}", places)["response"]["stats"])
     me = send("GET", "me?fields=id")["id"]
+    # The fiscal year of Solmara starts on 1 July.
+    year = "FINANCIAL_YEAR_JULY"
+    send("POST", f"systemSettings/analyticsFinancialYearStart?value={year}")
     root = {"additions": [{"id": ROOT_ID}]}
     for field in (
         "organisationUnits",
@@ -201,6 +204,7 @@ def load_records(folder):
     options += "&skipRuleEngine=true&skipSideEffects=true"
     for name, kind, size in (
         ("tracker.json", "trackedEntities", 1000),
+        ("relationships.json", "relationships", 1000),
         ("cases.json", "events", 1000),
         ("stays.json", "events", 2000),
     ):

@@ -30,7 +30,10 @@ Wait for DHIS2 to answer at `http://127.0.0.1:8085` before the last command. Sig
 | Care records for the Marindi district and Pyr | The same women and children |
 | Malaria cases on the map since January 2025 | The weekly reports, one point for each case |
 | Hospital stays since January 2025, without names | Every simulated birth in a facility, the malaria cases, and [admission rates](assumptions/admissions.csv) |
-| Seven more dashboards | Written for the eight [stories](STORIES.md) |
+| Beds, power, water and internet of all facilities | The atlas |
+| Eight more dashboards | Written for the eight [stories](STORIES.md) |
+
+**The demo follows the atlas.** `tests/test_atlas_agreement.py` checks that midwives can attend the births, that hospitals have beds for their patients, that child deaths fit the national figures, and that Elvessa's family is the same.
 
 **Figures and records agree.** `simulate.py` creates each pregnancy and child once. The monthly figures count them, and the records show them. When a facility sent no report, the records exist and the figure is missing, as in real life.
 
@@ -59,7 +62,7 @@ Brenholm and Ketterin have no hospital. Their stays are all births, and other pa
 
 On 23 December 2026 all 20 reused dashboards opened with data in every chart and map. The forms and programmes that no dashboard uses, such as tuberculosis and HIV care, have no records.
 
-Figures end in November 2026, so charts for the whole of 2026 look like a decline. Births and BCG doses are counted where they happen, so a district with a hospital can pass 100%.
+Figures end in November 2026. Charts and maps that followed today's date in the original now have fixed periods, so they do not go empty later. Charts for the whole of 2026 look like a decline. Births and BCG doses are counted where they happen, so a district with a hospital can pass 100%.
 
 ## What was left out
 
@@ -80,6 +83,8 @@ Figures end in November 2026, so charts for the whole of 2026 look like a declin
 - A child's page shows the weight gained since birth. The average weight it showed before was wrong for a child with several visits.
 - The diarrhoea rate under five counts all new cases in children under five. The reused formula left most of them out and counted adults.
 - A rule that printed sample text on every mother's page is removed.
+- The fiscal year starts in July, as in Solmara.
+- The shares of facilities with power, water and internet divide by the facilities of the place shown. The original count failed for a commune without a facility.
 - Four indicators on height and body mass now match their names. One for boys of ten counted boys of five.
 - Charts of bed nets and preventive malaria treatment say "programme districts", because the programmes do not run everywhere.
 - The Child Programme has a list of children who missed a visit, and its visits show weight and doses.

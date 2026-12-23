@@ -111,13 +111,16 @@ def test_only_hospitals_do_caesareans(women):
     assert 0.05 < len(operated) / len(hospital) < 0.15
 
 
-def test_births_use_a_delivery_room_in_the_district_when_there_is_one():
+def test_births_use_the_delivery_room_of_the_commune_or_a_hospital():
     f = world.facilities()
     assert f["HF-007"].births_at == "HF-146"  # Same town. Velcor is 70 km away.
+    assert f["HF-010"].births_at == "HF-003"  # Brenholm has no hospital.
+    hospitals = {o.district for o in f.values() if o.is_hospital}
     for one in f.values():
         room = f[one.births_at]
-        local = {o.district for o in f.values() if "planned-delivery" in o.services}
-        assert room.district == one.district or one.district not in local
+        assert room.is_hospital or room.commune == one.commune
+        if room.is_hospital and one.district in hospitals:
+            assert room.district == one.district
 
 
 def test_a_child_with_a_missed_dose_has_no_later_one(women):

@@ -71,7 +71,7 @@ class Value:
     combo: str
     period: str
     facility: str
-    value: int
+    value: int | str  # A ticked box is the word true.
 
 
 @dataclass(frozen=True)
@@ -418,6 +418,10 @@ def all_values():
         *(
             Value(additions.PLANNING, element, DEFAULT, year, facility, n)
             for element, year, facility, n in additions.planning_values()
+        ),
+        *(
+            Value(dataset, element, DEFAULT, year, facility, n)
+            for dataset, element, year, facility, n in additions.infrastructure_values()
         ),
     ]
 

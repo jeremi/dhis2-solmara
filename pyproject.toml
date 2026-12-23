@@ -23,5 +23,5 @@ addopts = "-q"
 [tool.solmara]
 # Commits of dpgcollaborative/solmara-atlas. Population comes from a second branch until the two are merged.
 atlas = "../solmara-atlas-health"
-health-commit = "2d5b1a622fd5069e1e056cc9bd2cc92be455e93b"
+health-commit = "8578fa9c8b9bde55b8f9238876aa5f829c7d8441"
 population-commit = "d1e27cbf00cb0bb0bf52add222533db818c34581"

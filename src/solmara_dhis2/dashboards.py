@@ -1,7 +1,7 @@
 """Saved charts, maps and dashboards for the stories, in the form the API accepts."""
 
 from solmara_dhis2 import additions
-from solmara_dhis2.hierarchy import ROOT_ID, area_id, facility_id
+from solmara_dhis2.hierarchy import GROUPS, ROOT_ID, SETS, area_id, facility_id
 from solmara_dhis2.uid import uid
 
 PUBLIC = {"public": "r-------", "users": {}, "userGroups": {}}
@@ -12,6 +12,10 @@ MALARIA, MIDWIVES = "vq2qO3eTrNi", "OKj6vV8hmTP"
 PENTA_DOSES = ("fClA2Erf6IO", "I78gJm4KBo7", "n6aMJNLdvep")
 MARINDI, CARROWEN = area_id("XS-0202"), area_id("XS-0303")
 PYR = area_id("XS-030310")
+# Percent of facilities with reliable power, running water and internet.
+BASICS = ("DwEVHQvMnDZ", "vEBapQFZ1AA", "v27b2y9kKh7")
+ZONE_SET = SETS["zone"][0]
+ZONES = [uid("group", f"{kind}/{code}") for kind, code in GROUPS if kind == "zone"]
 COMMUNES, DISTRICTS, FACILITIES = "LEVEL-3", "LEVEL-2", "LEVEL-4"
 OUTBREAK = [f"2026W{n}" for n in range(6, 19)]
 
@@ -119,6 +123,18 @@ def visualizations():
             [("dx", [ANC1_COVERAGE, ANC4_COVERAGE, PENTA3, MEASLES_COVERAGE])],
             [("ou", [ROOT_ID, DISTRICTS])], [("pe", ["2025"])],
         ),
+        chart(
+            "network-districts", "Beds, power, water and internet by district, 2026",
+            "PIVOT_TABLE", "Percent of facilities, and beds for overnight patients.",
+            [("dx", [additions.BEDS, additions.BEDS_PER_1000, *BASICS])],
+            [("ou", [ROOT_ID, DISTRICTS])], [("pe", ["2026"])],
+        ),
+        chart(
+            "network-zones", "Power, water and internet by zone, 2026", "COLUMN",
+            "The highlands and the outer islands are the least connected.",
+            [("dx", BASICS)], [(ZONE_SET, ZONES)],
+            [("pe", ["2026"]), ("ou", [ROOT_ID])],
+        ),
     ]  # fmt: skip
 
 
@@ -166,6 +182,11 @@ def maps():
                  labels=True, **even),
         ),
         map_of(
+            "network", "Facilities with internet, percent by commune, 2026",
+            "White communes have none.",
+            view("thematic", BASICS[2], "2026", [ROOT_ID, COMMUNES], **even),
+        ),
+        map_of(
             "storm", "Reports on time by district, February 2025",
             "The five districts in the path of the cyclone.",
             view("thematic", "BfMAe6Itzgt.REPORTING_RATE_ON_TIME", "202502",
@@ -195,6 +216,10 @@ PAGES = (
       ("VISUALIZATION", "storm-arrived")]),
     ("midwife", "Solmara 7: Where to put the next midwife", ("One midwife is available. "
      "Which district gets the post?"), [("VISUALIZATION", "midwife-choice")]),
+    ("network", "Solmara 8: What the facilities have", ("Where would a tablet or a "
+     "vaccine fridge work tomorrow?"),
+     [("VISUALIZATION", "network-districts"), ("MAP", "network"),
+      ("VISUALIZATION", "network-zones")]),
 )  # fmt: skip
 
 

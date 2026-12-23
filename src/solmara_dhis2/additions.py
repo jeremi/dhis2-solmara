@@ -9,6 +9,14 @@ DEFAULT_COMBO = "bjDvmb4bfuf"
 PUBLIC_READ = {"public": "rw------", "users": {}, "userGroups": {}}
 PUBLIC_DATA = {"public": "rwrw----", "users": {}, "userGroups": {}}
 PLANNING = uid("dataset", "planning")
+# A reused yearly form about each building. Four of its questions have answers.
+ASSESSMENT = "V8MHeZHIrcP"
+MOTHER_AND_CHILD = "dDrh5UyCyvQ"  # Links the record of a mother to her child.
+POWER, WATER, INTERNET = "UMJym1vYPSu", "TLSChlBcw7L", "MJYalhqFsHK"
+OTHER_CONTACT = "sPQgYGhXnXI"  # Another way to call for help, such as a radio.
+BEDS = uid("dataelement", "beds")
+FACILITIES = uid("dataelement", "facilities")
+BEDS_PER_1000 = uid("indicator", "beds-per-1000")
 BIRTHS = uid("dataelement", "estimated-births")
 TRIP = uid("dataelement", "minutes-to-hospital")
 INCIDENCE = uid("indicator", "malaria-per-1000")
@@ -84,8 +92,12 @@ def metadata(types):
         "MAX",
         "Longest quickest trip from a commune seat, by road, trail and ferry.",
     )
+    beds = element(BEDS, "Beds", "SUM", "Beds for patients who stay overnight.")
+    beds["aggregationLevels"] = []
+    facilities = element(FACILITIES, "Facilities", "SUM", "One for each facility.")
+    facilities["aggregationLevels"] = []
     return {
-        "dataElements": [births, trip],
+        "dataElements": [births, trip, beds, facilities],
         "legendSets": [alert_legend()],
         "indicators": [
             indicator(
@@ -105,6 +117,14 @@ def metadata(types):
                 "#{OKj6vV8hmTP}",
                 "Estimated births in the year divided by midwives on salary.",
             ),
+            indicator(
+                BEDS_PER_1000,
+                "Beds per 1,000 residents",
+                types[1000],
+                f"#{{{BEDS}}}",
+                "#{WUg3MYWQ7pt}",
+                "Beds divided by all residents.",
+            ),
         ],
         "dataSets": [
             {
@@ -116,12 +136,29 @@ def metadata(types):
                 "openFuturePeriods": 1,
                 "dataSetElements": [
                     {"dataSet": {"id": PLANNING}, "dataElement": {"id": key}}
-                    for key in (BIRTHS, TRIP)
+                    for key in (BIRTHS, TRIP, BEDS, FACILITIES)
                 ],
                 "sharing": PUBLIC_DATA,
             }
         ],
     }
+
+
+def infrastructure_values():
+    """(dataset, element, year, facility, value). A box left empty means no."""
+    for r in atlas.table("data/health/infrastructure.csv"):
+        for year in world.YEARS:
+            for element, yes in (
+                (POWER, r["reliablePower"] == "yes"),
+                (WATER, r["runningWater"] == "yes"),
+                (INTERNET, r["connection"] == "fixed"),
+                (OTHER_CONTACT, r["connection"] == "offline-radio"),
+            ):
+                if yes:
+                    yield ASSESSMENT, element, str(year), r["facilityId"], "true"
+            yield PLANNING, FACILITIES, str(year), r["facilityId"], 1
+            if int(r["beds"]):
+                yield PLANNING, BEDS, str(year), r["facilityId"], int(r["beds"])
 
 
 def planning_values():

@@ -71,6 +71,7 @@ class Woman:
     birthplace: str
     caesarean: bool
     child: Child
+    earlier_birth: date | None = None
 
 
 def chance(indicator, zone, year, shift=0.0):
@@ -269,6 +270,7 @@ def elvessa():
         birthplace="HF-002",
         caesarean=False,
         child=nela,
+        earlier_birth=date(2019, 7, 8),  # Lina, P-003 in the atlas.
     )
 
 

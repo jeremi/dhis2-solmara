@@ -79,6 +79,7 @@ def test_elvessa_and_nela(entities):
     (elvessa,) = by_name(entities, "Elvessa", "Corgan")
     (nela,) = by_name(entities, "Nela", "Corgan")
     stages = [e["programStage"] for e in elvessa["enrollments"][0]["events"]]
+    assert stages.pop(0) == records.EARLIER_BIRTH  # Lina, born in 2019.
     assert stages[0] == records.FIRST_VISIT and stages.count(records.NEXT_VISIT) == 3
     assert stages[-1] == records.CARE_AT_BIRTH
     birth, visit, second, third = nela["enrollments"][0]["events"]

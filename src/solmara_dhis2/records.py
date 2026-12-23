@@ -10,7 +10,15 @@ from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
-from solmara_dhis2 import admissions, atlas, figures, package, simulate, world
+from solmara_dhis2 import (
+    additions,
+    admissions,
+    atlas,
+    figures,
+    package,
+    simulate,
+    world,
+)
 from solmara_dhis2.hierarchy import facility_id
 from solmara_dhis2.uid import uid
 from solmara_dhis2.world import DETAIL_DISTRICT, END, PYR_COMMUNE, START, rng
@@ -19,6 +27,7 @@ PERSON = "nEenWmSyUEp"
 MOTHERS, CHILDREN, CASES = "WSGAb5XwJ3Y", "IpHINAT79UW", "VBqh0ynB2wv"
 FIRST_VISIT, NEXT_VISIT = "WZbXY0S00lP", "edqlbukwRfQ"
 CARE_AT_BIRTH = "PFDfvmGpsR3"
+EARLIER_BIRTH, EARLIER_OUTCOME = "PUZaKR0Jh2k", "mrVkW9h2Rdp"
 BIRTH, POSTNATAL = "A03MvHHogjR", "ZzYYXq4fJie"
 CASE_STAGE = "pTo4uMt3xur"
 FIRST, LAST, NUMBER = "w75KJ2mc4zz", "zDhUuAYrxNC", "lZGmxYbs97q"
@@ -123,6 +132,10 @@ def record_number(key):
 
 def mother(woman):
     events = []
+    if woman.earlier_birth:
+        key, day = f"{woman.key}/earlier", woman.earlier_birth
+        values = {EARLIER_OUTCOME: "Live born"}
+        events.append(event(MOTHERS, EARLIER_BIRTH, key, day, woman.clinic, values))
     for visit in woman.visits:
         values = {
             "roKuXYfw1BW": (visit.day - woman.last_period).days // 7,
@@ -261,6 +274,24 @@ def entities():
     return [r for r in result if r]
 
 
+def relationships():
+    """A link from each mother to her child, when both have a record."""
+    known = {e["trackedEntity"] for e in entities()}
+    links = []
+    for woman in simulate.women():
+        pair = uid("person", woman.key), uid("person", woman.child.key)
+        if known.issuperset(pair):
+            links.append(
+                {
+                    "relationship": uid("relationship", woman.key),
+                    "relationshipType": additions.MOTHER_AND_CHILD,
+                    "from": {"trackedEntity": {"trackedEntity": pair[0]}},
+                    "to": {"trackedEntity": {"trackedEntity": pair[1]}},
+                }
+            )
+    return links
+
+
 @cache
 def malaria_cases():
     """One anonymous event for each case in the weekly reports since January 2025."""
@@ -315,6 +346,7 @@ def write(folder):
     events = sum(len(n["events"]) for e in everyone for n in e["enrollments"])
     for name, content in (
         ("tracker.json", {"trackedEntities": everyone}),
+        ("relationships.json", {"relationships": relationships()}),
         ("cases.json", {"events": malaria_cases()}),
         ("stays.json", {"events": admissions.events()}),
         ("birth-notification.json", birth_notification()),

@@ -25,9 +25,9 @@ The minutes are estimates. Nobody has rehearsed them with an audience.
 
 **Start:** all visits are already recorded.
 
-1. Open [Elvessa's record](http://127.0.0.1:8085/dhis-web-capture/#/enrollment?enrollmentId=PGjUh6DwNGs&programId=WSGAb5XwJ3Y&teiId=pcWvlKsdFBF&orgUnitId=E8qOXBxsdAI). Four antenatal visits took place at Marindi Community Health Centre.
+1. Open [Elvessa's record](http://127.0.0.1:8085/dhis-web-capture/#/enrollment?enrollmentId=PGjUh6DwNGs&programId=WSGAb5XwJ3Y&teiId=pcWvlKsdFBF&orgUnitId=E8qOXBxsdAI). Four antenatal visits took place at Marindi Community Health Centre. *Previous deliveries* holds the birth of her first daughter, Lina, in 2019.
 2. Scroll to **Care at birth**. The birth on 12 March 2026 happened in another place, Marindi District Hospital.
-3. Open [Nela's record](http://127.0.0.1:8085/dhis-web-capture/#/enrollment?enrollmentId=MuxsraxKc9t&programId=IpHINAT79UW&teiId=wdpugMS4Q7N&orgUnitId=E8qOXBxsdAI). Her three vaccine visits start on 23 April.
+3. Under **Person relationships** Nela is listed as her child. Open [Nela's record](http://127.0.0.1:8085/dhis-web-capture/#/enrollment?enrollmentId=MuxsraxKc9t&programId=IpHINAT79UW&teiId=wdpugMS4Q7N&orgUnitId=E8qOXBxsdAI). Her three vaccine visits start on 23 April.
 4. Point at **Birth registration number** in the person profile. The civil registry issued it on 17 March.
 
 **The surprise:** four events and three offices. None of them alone knows the whole story.
@@ -167,8 +167,9 @@ uv run python -m solmara_dhis2.load build analytics
 
 1. Open the dashboard [Solmara 1](http://127.0.0.1:8085/dhis-web-dashboard/#/BFL8Em23OW6). See how far care reaches in each district.
 2. Open the dashboard [Solmara 7](http://127.0.0.1:8085/dhis-web-dashboard/#/C1SDvra2apb). Ask the audience to choose before you explain.
-3. Make the case for each. Brenholm has the most births for each midwife. Carrowen has the most births. Orivale has the longest trip to a hospital.
+3. Make the case for each of the three districts that ask for the post. Among them, Brenholm has the most births for each midwife. Carrowen has the most births. Orivale has the longest trip to a hospital.
 4. Ask what each choice leaves unsolved.
+5. With time left, open [Solmara 8](http://127.0.0.1:8085/dhis-web-dashboard/#/Wtvcpk0uVbw). It shows beds, power, water and internet, which a midwife needs too.
 
 **The surprise:** the data does not choose.
 
@@ -177,3 +178,5 @@ uv run python -m solmara_dhis2.load build analytics
 **Reset:** nothing changes.
 
 ![Midwife dashboard](shots/midwife.png)
+
+![What the facilities have](shots/network.png)

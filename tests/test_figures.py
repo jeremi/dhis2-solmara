@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from solmara_dhis2 import figures, package, simulate, world
+from solmara_dhis2 import additions, figures, package, simulate, world
 
 FIXED = "pq2XI5kz2BY"
 ANC1, MEASLES = "fbfJHSPpUQD", "YtbsuPPo010"
@@ -161,7 +161,10 @@ def test_population_adds_up_to_the_country():
 
 def test_values_are_whole_and_within_the_period():
     for v in figures.all_values():
-        assert isinstance(v.value, int) and v.value >= 0
+        if v.dataset == additions.ASSESSMENT:
+            assert v.value == "true"
+        else:
+            assert isinstance(v.value, int) and v.value >= 0
         assert v.period[:4] in {"2024", "2025", "2026"}
     assert figures.MONTHS[0] == "202401" and figures.MONTHS[-1] == "202611"
     typed = figures.reports()[simulate.ODRENA, "202509"]
