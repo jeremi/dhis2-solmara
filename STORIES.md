@@ -145,7 +145,7 @@ The minutes are estimates. Nobody has rehearsed them with an audience.
 2. Look at the facility chart. One health centre explains it.
 3. Look at Odrena month by month. It usually has about 14.
 4. Open [the September form](http://127.0.0.1:8085/apps/aggregate-data-entry#/?dataSetId=QX4ZTUbOt3a&orgUnitId=fv5xVN73g6f&periodId=202509). The paper form says 13. Click 130 in the row *ANC 1st visit*, type `13` and press Tab. The cell turns green and *ANC visits total* drops from 158 to 41.
-5. Update the charts with the command below. It takes about a minute, so talk about who should make that phone call. Then reload the dashboard.
+5. Update the charts with the command below. It takes about two minutes, so talk about who should make that phone call. Then reload the dashboard.
 
 ```sh
 uv run python -m solmara_dhis2.load build analytics
