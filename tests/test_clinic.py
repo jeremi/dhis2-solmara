@@ -154,3 +154,17 @@ def test_programme_charts_count_only_programme_districts():
         assert "ou" in chart["filterDimensions"]
     # A table that also shows other indicators keeps its name and its places.
     assert "programme districts" not in charts["jIISuEWxmoI"]["name"]
+
+
+def test_mothers_page_shows_no_sample_text():
+    """Real warnings, such as a penicillin allergy, stay."""
+    metadata = package.build()
+    rules = {r["id"]: r for r in metadata["programRules"]}
+    actions = {a["id"]: a for a in metadata["programRuleActions"]}
+    assert "atg8LQkfZpd" in rules
+    for rule in rules.values():
+        assert all(a["id"] in actions for a in rule["programRuleActions"])
+    for action in actions.values():
+        assert action["programRule"]["id"] in rules
+        shown = f"{action.get('content')} {action.get('data')}"
+        assert "Title text" not in shown and "Header 1" not in shown

@@ -28,6 +28,7 @@ DIARRHOEA_RATE = "JIVMtpjVZqJ"
 # Coverage of nets, of preventive malaria treatment, and children under a net.
 NETS, PREVENTIVE = {"Tt5TAvdfdVK"}, {"c8fABiNpT0B", "dwEq7wi6nXV"}
 SLEPT = "nkjlWUMIdHh"
+SAMPLE_FEEDBACK = "DzbxYtgmTO0"
 WEIGHT_GAINED = uid("programindicator", "weight-gained-since-birth")
 
 
@@ -211,6 +212,18 @@ def count_diarrhoea_in_children(metadata):
     indicator["numeratorDescription"] = "New cases of diarrhoea under five years"
 
 
+def remove_sample_feedback(metadata):
+    """One reused rule only prints formatting samples on every mother's page."""
+    metadata["programRules"] = [
+        r for r in metadata["programRules"] if r["id"] != SAMPLE_FEEDBACK
+    ]
+    metadata["programRuleActions"] = [
+        a
+        for a in metadata["programRuleActions"]
+        if a["programRule"]["id"] != SAMPLE_FEEDBACK
+    ]
+
+
 def build():
     metadata = {**hierarchy.build(), **reused()}
     add_birth_registration(metadata)
@@ -220,6 +233,7 @@ def build():
     name_programme_districts(metadata)
     count_diarrhoea_in_children(metadata)
     repair_age_indicators(metadata)
+    remove_sample_feedback(metadata)
     types = {t["factor"]: t["id"] for t in metadata["indicatorTypes"]}
     for kind, items in additions.metadata(types).items():
         metadata[kind] = metadata[kind] + items

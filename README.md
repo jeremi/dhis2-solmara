@@ -79,6 +79,7 @@ Figures end in November 2026, so charts for the whole of 2026 look like a declin
 - Record numbers come from the generator.
 - A child's page shows the weight gained since birth. The average weight it showed before was wrong for a child with several visits.
 - The diarrhoea rate under five counts all new cases in children under five. The reused formula left most of them out and counted adults.
+- A rule that printed sample text on every mother's page is removed.
 - Four indicators on height and body mass now match their names. One for boys of ten counted boys of five.
 - Charts of bed nets and preventive malaria treatment say "programme districts", because the programmes do not run everywhere.
 - The Child Programme has a list of children who missed a visit, and its visits show weight and doses.
